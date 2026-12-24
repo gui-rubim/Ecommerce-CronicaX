@@ -7,8 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint . --max-warnings 0",
-    "test": "vitest run",
-    "tipos": "uv run --project ../backend python -m estoque.exportar_openapi openapi.json && openapi-typescript openapi.json -o src/logica/api/esquema.d.ts"
+    "test": "vitest run src",
+    "tipos": "uv run --project ../backend python -m estoque.exportar_openapi openapi.json && openapi-typescript openapi.json -o src/logica/api/esquema.d.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",
@@ -18,6 +19,8 @@
     "react-router": "^8.5.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",

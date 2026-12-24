@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/carrinho": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calcula o carrinho com preço e estoque atuais
+         * @description Só calcula. Nada é reservado até o pedido ser criado.
+         */
+        post: operations["calcular_api_carrinho_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/categorias": {
         parameters: {
             query?: never;
@@ -15,6 +35,58 @@ export interface paths {
         get: operations["listar_categorias_api_categorias_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mostra quem está logado */
+        get: operations["mostrar_api_conta_get"];
+        put?: never;
+        /** Cria a conta e já entra nela */
+        post: operations["criar_api_conta_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conta/entrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Entra na conta */
+        post: operations["entrar_api_conta_entrar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conta/sair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sai da conta */
+        post: operations["sair_api_conta_sair_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -76,12 +148,53 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CadastroEntrada */
+        CadastroEntrada: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Nome */
+            nome: string;
+            /**
+             * Senha
+             * Format: password
+             */
+            senha: string;
+        };
+        /** CarrinhoEntrada */
+        CarrinhoEntrada: {
+            /** Itens */
+            itens: components["schemas"]["ItemEntrada"][];
+        };
+        /** CarrinhoSaida */
+        CarrinhoSaida: {
+            /** Frete Centavos */
+            frete_centavos: number;
+            /** Linhas */
+            linhas: components["schemas"]["LinhaDoCarrinho"][];
+            /** Pode Comprar */
+            pode_comprar: boolean;
+            /** Subtotal Centavos */
+            subtotal_centavos: number;
+            /** Total Centavos */
+            total_centavos: number;
+        };
         /** CategoriaSaida */
         CategoriaSaida: {
             /** Nome */
             nome: string;
             /** Slug */
             slug: string;
+        };
+        /** ContaSaida */
+        ContaSaida: {
+            /** Email */
+            email: string;
+            /** Nome */
+            nome: string;
+            papel: components["schemas"]["Papel"];
         };
         /** Erro */
         Erro: {
@@ -102,6 +215,45 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** ItemEntrada */
+        ItemEntrada: {
+            /** Produto Id */
+            produto_id: number;
+            /** Quantidade */
+            quantidade: number;
+        };
+        /** LinhaDoCarrinho */
+        LinhaDoCarrinho: {
+            /** Disponivel */
+            disponivel: number;
+            /** Imagem */
+            imagem: string | null;
+            /** Nome */
+            nome: string;
+            /** Preco Centavos */
+            preco_centavos: number;
+            /** Produto Id */
+            produto_id: number;
+            /** Quantidade */
+            quantidade: number;
+            /** Slug */
+            slug: string;
+            /** Total Centavos */
+            total_centavos: number;
+        };
+        /** LoginEntrada */
+        LoginEntrada: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /**
+             * Senha
+             * Format: password
+             */
+            senha: string;
+        };
         /**
          * Ordem
          * @enum {string}
@@ -118,6 +270,11 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * Papel
+         * @enum {string}
+         */
+        Papel: "cliente" | "admin";
         /** ProdutoSaida */
         ProdutoSaida: {
             categoria: components["schemas"]["CategoriaSaida"];
@@ -169,6 +326,39 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    calcular_api_carrinho_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarrinhoEntrada"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarrinhoSaida"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listar_categorias_api_categorias_get: {
         parameters: {
             query?: never;
@@ -185,6 +375,164 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoriaSaida"][];
+                };
+            };
+        };
+    };
+    mostrar_api_conta_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContaSaida"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    criar_api_conta_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CadastroEntrada"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContaSaida"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    entrar_api_conta_entrar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginEntrada"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContaSaida"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    sair_api_conta_sair_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

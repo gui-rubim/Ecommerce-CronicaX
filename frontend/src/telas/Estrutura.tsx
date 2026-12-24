@@ -1,8 +1,15 @@
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useNavigate } from "react-router";
 
+import { useItensDoCarrinho } from "../logica/carrinho";
+import { useConta, useSair } from "../logica/conta";
 import { NOME_DA_LOJA } from "../logica/loja";
 
 export function Estrutura() {
+  const conta = useConta();
+  const sair = useSair();
+  const navegar = useNavigate();
+  const unidades = useItensDoCarrinho().reduce((soma, item) => soma + item.quantidade, 0);
+
   return (
     <>
       <header className="topo">
@@ -11,12 +18,25 @@ export function Estrutura() {
         </Link>
         <nav aria-label="Principal">
           <NavLink to="/produtos">Produtos</NavLink>
+          <NavLink to="/carrinho">Carrinho ({unidades})</NavLink>
+          {conta.data === null && <NavLink to="/entrar">Entrar</NavLink>}
         </nav>
+        {conta.data && (
+          <span>
+            Olá, {conta.data.nome}{" "}
+            <button
+              disabled={sair.isPending}
+              onClick={() => sair.mutate(undefined, { onSuccess: () => navegar("/") })}
+            >
+              Sair
+            </button>
+          </span>
+        )}
       </header>
       <main>
         <Outlet />
       </main>
-      <footer>Loja de demonstração. Nenhuma venda é real.</footer>
+      <footer>Loja de demonstração. Nenhuma venda é real. Use dados fictícios.</footer>
     </>
   );
 }

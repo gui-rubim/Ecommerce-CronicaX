@@ -1,11 +1,13 @@
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 
+import { carrinho } from "../logica/carrinho";
 import { descreverEstoque, useProduto } from "../logica/catalogo";
 import { formatarPreco } from "../logica/dinheiro";
 import { Aviso } from "./Aviso";
 
 export function Produto() {
   const { slug = "" } = useParams();
+  const navegar = useNavigate();
   const consulta = useProduto(slug);
   const produto = consulta.data;
 
@@ -30,6 +32,15 @@ export function Produto() {
         <h1>{produto.nome}</h1>
         <p className="preco">{formatarPreco(produto.preco_centavos)}</p>
         <p role="status">{descreverEstoque(produto.quantidade)}</p>
+        <button
+          disabled={produto.quantidade === 0}
+          onClick={() => {
+            carrinho.adicionar(produto.id);
+            navegar("/carrinho");
+          }}
+        >
+          Adicionar ao carrinho
+        </button>
         <p>{produto.descricao}</p>
         <small>Código: {produto.sku}</small>
       </div>

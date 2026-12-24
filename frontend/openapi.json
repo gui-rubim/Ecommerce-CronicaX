@@ -1,6 +1,90 @@
 {
   "components": {
     "schemas": {
+      "CadastroEntrada": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "nome": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Nome",
+            "type": "string"
+          },
+          "senha": {
+            "format": "password",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Senha",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "nome",
+          "email",
+          "senha"
+        ],
+        "title": "CadastroEntrada",
+        "type": "object"
+      },
+      "CarrinhoEntrada": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemEntrada"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Itens",
+            "type": "array"
+          }
+        },
+        "required": [
+          "itens"
+        ],
+        "title": "CarrinhoEntrada",
+        "type": "object"
+      },
+      "CarrinhoSaida": {
+        "properties": {
+          "frete_centavos": {
+            "title": "Frete Centavos",
+            "type": "integer"
+          },
+          "linhas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDoCarrinho"
+            },
+            "title": "Linhas",
+            "type": "array"
+          },
+          "pode_comprar": {
+            "title": "Pode Comprar",
+            "type": "boolean"
+          },
+          "subtotal_centavos": {
+            "title": "Subtotal Centavos",
+            "type": "integer"
+          },
+          "total_centavos": {
+            "title": "Total Centavos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "linhas",
+          "subtotal_centavos",
+          "frete_centavos",
+          "total_centavos",
+          "pode_comprar"
+        ],
+        "title": "CarrinhoSaida",
+        "type": "object"
+      },
       "CategoriaSaida": {
         "properties": {
           "nome": {
@@ -17,6 +101,28 @@
           "slug"
         ],
         "title": "CategoriaSaida",
+        "type": "object"
+      },
+      "ContaSaida": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "papel": {
+            "$ref": "#/components/schemas/Papel"
+          }
+        },
+        "required": [
+          "nome",
+          "email",
+          "papel"
+        ],
+        "title": "ContaSaida",
         "type": "object"
       },
       "Erro": {
@@ -68,6 +174,105 @@
         "title": "ImagemSaida",
         "type": "object"
       },
+      "ItemEntrada": {
+        "properties": {
+          "produto_id": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Produto Id",
+            "type": "integer"
+          },
+          "quantidade": {
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Quantidade",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "produto_id",
+          "quantidade"
+        ],
+        "title": "ItemEntrada",
+        "type": "object"
+      },
+      "LinhaDoCarrinho": {
+        "properties": {
+          "disponivel": {
+            "title": "Disponivel",
+            "type": "integer"
+          },
+          "imagem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagem"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "preco_centavos": {
+            "title": "Preco Centavos",
+            "type": "integer"
+          },
+          "produto_id": {
+            "title": "Produto Id",
+            "type": "integer"
+          },
+          "quantidade": {
+            "title": "Quantidade",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "total_centavos": {
+            "title": "Total Centavos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "produto_id",
+          "slug",
+          "nome",
+          "imagem",
+          "preco_centavos",
+          "quantidade",
+          "disponivel",
+          "total_centavos"
+        ],
+        "title": "LinhaDoCarrinho",
+        "type": "object"
+      },
+      "LoginEntrada": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "senha": {
+            "format": "password",
+            "maxLength": 128,
+            "title": "Senha",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "email",
+          "senha"
+        ],
+        "title": "LoginEntrada",
+        "type": "object"
+      },
       "Ordem": {
         "enum": [
           "novidades",
@@ -108,6 +313,14 @@
         ],
         "title": "PaginaDeProdutos",
         "type": "object"
+      },
+      "Papel": {
+        "enum": [
+          "cliente",
+          "admin"
+        ],
+        "title": "Papel",
+        "type": "string"
       },
       "ProdutoSaida": {
         "properties": {
@@ -225,6 +438,48 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/carrinho": {
+      "post": {
+        "description": "Só calcula. Nada é reservado até o pedido ser criado.",
+        "operationId": "calcular_api_carrinho_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarrinhoEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarrinhoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Calcula o carrinho com preço e estoque atuais",
+        "tags": [
+          "carrinho"
+        ]
+      }
+    },
     "/api/categorias": {
       "get": {
         "operationId": "listar_categorias_api_categorias_get",
@@ -247,6 +502,181 @@
         "summary": "Lista as categorias",
         "tags": [
           "catálogo"
+        ]
+      }
+    },
+    "/api/conta": {
+      "get": {
+        "operationId": "mostrar_api_conta_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mostra quem está logado",
+        "tags": [
+          "conta"
+        ]
+      },
+      "post": {
+        "operationId": "criar_api_conta_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CadastroEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cria a conta e já entra nela",
+        "tags": [
+          "conta"
+        ]
+      }
+    },
+    "/api/conta/entrar": {
+      "post": {
+        "operationId": "entrar_api_conta_entrar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Entra na conta",
+        "tags": [
+          "conta"
+        ]
+      }
+    },
+    "/api/conta/sair": {
+      "post": {
+        "operationId": "sair_api_conta_sair_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sai da conta",
+        "tags": [
+          "conta"
         ]
       }
     },

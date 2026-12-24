@@ -70,7 +70,7 @@ def cliente(engine: Engine, sessao: Session) -> Iterator[TestClient]:
             yield nova
 
     app.dependency_overrides[obter_sessao] = sessao_por_requisicao
-    yield TestClient(app)
+    yield TestClient(app, base_url="https://testserver")
     app.dependency_overrides.clear()
 
 

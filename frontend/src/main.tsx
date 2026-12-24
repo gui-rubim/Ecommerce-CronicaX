@@ -4,7 +4,9 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 
 import { consultas } from "./logica/consultas";
+import { Carrinho } from "./telas/Carrinho";
 import { Catalogo } from "./telas/Catalogo";
+import { CriarConta, Entrar } from "./telas/Conta";
 import { Estrutura } from "./telas/Estrutura";
 import { Inicio } from "./telas/Inicio";
 import { NaoEncontrada } from "./telas/NaoEncontrada";
@@ -20,6 +22,9 @@ createRoot(document.getElementById("raiz")!).render(
             <Route path="/" element={<Inicio />} />
             <Route path="/produtos" element={<Catalogo />} />
             <Route path="/produtos/:slug" element={<Produto />} />
+            <Route path="/carrinho" element={<Carrinho />} />
+            <Route path="/entrar" element={<Entrar />} />
+            <Route path="/criar-conta" element={<CriarConta />} />
             <Route path="*" element={<NaoEncontrada />} />
           </Route>
         </Routes>

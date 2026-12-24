@@ -7,6 +7,10 @@ class Configuracao(BaseSettings):
     model_config = SettingsConfigDict(env_file=("../.env", ".env"), extra="ignore")
 
     database_url: str = "postgresql+psycopg://estoque:estoque@localhost:5432/estoque"
+    # Desligue só para rodar localmente, sem HTTPS.
+    cookie_seguro: bool = True
+    # Endereços do site, quando ele fica em um domínio diferente do da API.
+    origens_permitidas: list[str] = []
 
 
 @lru_cache

@@ -105,3 +105,41 @@ class MovimentacaoEstoque(Base):
     variacao: Mapped[int]
     motivo: Mapped[str] = mapped_column(String(200), default="")
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Papel(StrEnum):
+    CLIENTE = "cliente"
+    ADMIN = "admin"
+
+
+class Usuario(Base):
+    __tablename__ = "usuarios"
+    __table_args__ = (CheckConstraint("email = lower(email)", name="email_minusculo"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nome: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    senha_hash: Mapped[str] = mapped_column(String(200))
+    papel: Mapped[Papel] = mapped_column(coluna_enum(Papel, "papel"), default=Papel.CLIENTE)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SessaoDeUsuario(Base):
+    __tablename__ = "sessoes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # Só o hash fica no banco. Quem ler a tabela não consegue entrar como ninguém.
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), index=True)
+    expira_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    usuario: Mapped[Usuario] = relationship()
+
+
+class FalhaDeLogin(Base):
+    __tablename__ = "falhas_de_login"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # Hash de e-mail e IP juntos, para não guardar o IP de ninguém.
+    chave: Mapped[str] = mapped_column(String(64), index=True)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

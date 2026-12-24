@@ -22,6 +22,25 @@ class EstoqueInsuficiente(ErroDeNegocio):
     codigo = "estoque_insuficiente"
 
 
+class NaoAutenticado(ErroDeNegocio):
+    status = 401
+    codigo = "nao_autenticado"
+
+
+class SemPermissao(ErroDeNegocio):
+    status = 403
+    codigo = "sem_permissao"
+
+
+class EmailEmUso(ErroDeNegocio):
+    codigo = "email_em_uso"
+
+
+class MuitasTentativas(ErroDeNegocio):
+    status = 429
+    codigo = "muitas_tentativas"
+
+
 async def responder_erro_de_negocio(_: Request, erro: Exception) -> JSONResponse:
     assert isinstance(erro, ErroDeNegocio)
     return JSONResponse({"detail": erro.mensagem, "codigo": erro.codigo}, erro.status)
