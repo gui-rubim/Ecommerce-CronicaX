@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
 from pydantic import (
@@ -11,9 +11,10 @@ from pydantic import (
     SecretStr,
     StringConstraints,
     computed_field,
+    model_validator,
 )
 
-from estoque.modelos import Papel, StatusPedido
+from estoque.modelos import Papel, StatusPedido, TipoMovimentacao
 
 
 class Saida(BaseModel):
@@ -156,3 +157,77 @@ class PedidoSaida(Endereco):
         if self.status is not StatusPedido.AGUARDANDO_PAGAMENTO:
             return 0
         return max(0, int((self.reserva_expira_em - datetime.now(UTC)).total_seconds()))
+
+
+class ProdutoDoPainel(ProdutoSaida):
+    ativo: bool
+
+
+class PaginaDoPainel(BaseModel):
+    itens: list[ProdutoDoPainel]
+    total: int
+    pagina: int
+    paginas: int
+
+
+Preco = Annotated[int, Field(ge=0, le=100_000_000)]
+Nome = Annotated[str, _texto(160, 2)]
+Descricao = Annotated[str, _texto(5_000, 0)]
+
+
+class ProdutoNovo(BaseModel):
+    sku: Annotated[str, StringConstraints(to_upper=True, pattern=r"^[A-Za-z0-9-]{2,40}$")]
+    nome: Nome
+    descricao: Descricao = ""
+    preco_centavos: Preco
+    categoria: str
+    imagem_url: Annotated[str, StringConstraints(pattern=r"^(https://|/[^/])", max_length=500)] = (
+        "/produtos/sem-foto.svg"
+    )
+
+
+class ProdutoAlterado(BaseModel):
+    """Só o que for enviado muda. A quantidade só muda por movimentação."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    nome: Nome | None = None
+    descricao: Descricao | None = None
+    preco_centavos: Preco | None = None
+    ativo: bool | None = None
+
+
+class MovimentacaoEntrada(BaseModel):
+    tipo: Literal[TipoMovimentacao.ENTRADA, TipoMovimentacao.AJUSTE]
+    variacao: int = Field(ge=-100_000, le=100_000)
+    motivo: Annotated[str, _texto(200, 3)]
+
+    @model_validator(mode="after")
+    def conferir_sinal(self) -> Self:
+        if self.variacao == 0:
+            raise ValueError("a variação não pode ser zero")
+        if self.tipo is TipoMovimentacao.ENTRADA and self.variacao < 0:
+            raise ValueError("uma entrada precisa ser positiva")
+        return self
+
+
+class MovimentacaoSaida(Saida):
+    id: int
+    tipo: TipoMovimentacao
+    variacao: int
+    motivo: str
+    pedido_id: int | None
+    criado_em: datetime
+
+
+class EstoqueBaixo(Saida):
+    id: int
+    nome: str
+    quantidade: int
+
+
+class Resumo(BaseModel):
+    vendas_centavos: int
+    pedidos_a_enviar: int
+    pedidos_aguardando_pagamento: int
+    estoque_baixo: list[EstoqueBaixo]

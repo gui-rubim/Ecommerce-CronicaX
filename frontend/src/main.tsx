@@ -14,6 +14,11 @@ import { Inicio } from "./telas/Inicio";
 import { NaoEncontrada } from "./telas/NaoEncontrada";
 import { DetalheDoPedido, MeusPedidos } from "./telas/Pedidos";
 import { Produto } from "./telas/Produto";
+import { EstruturaDoPainel } from "./telas/painel/EstruturaDoPainel";
+import { PedidosDoPainel } from "./telas/painel/Pedidos";
+import { ProdutoNoPainel } from "./telas/painel/Produto";
+import { NovoProduto, ProdutosDoPainel } from "./telas/painel/Produtos";
+import { Resumo } from "./telas/painel/Resumo";
 import "./telas/estilo.css";
 
 createRoot(document.getElementById("raiz")!).render(
@@ -32,6 +37,13 @@ createRoot(document.getElementById("raiz")!).render(
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/pedidos" element={<MeusPedidos />} />
               <Route path="/pedidos/:id" element={<DetalheDoPedido />} />
+              <Route path="/painel" element={<EstruturaDoPainel />}>
+                <Route index element={<Resumo />} />
+                <Route path="produtos" element={<ProdutosDoPainel />} />
+                <Route path="produtos/novo" element={<NovoProduto />} />
+                <Route path="produtos/:id" element={<ProdutoNoPainel />} />
+                <Route path="pedidos" element={<PedidosDoPainel />} />
+              </Route>
             </Route>
             <Route path="*" element={<NaoEncontrada />} />
           </Route>

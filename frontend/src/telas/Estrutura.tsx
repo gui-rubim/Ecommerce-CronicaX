@@ -20,6 +20,7 @@ export function Estrutura() {
           <NavLink to="/produtos">Produtos</NavLink>
           <NavLink to="/carrinho">Carrinho ({unidades})</NavLink>
           {conta.data && <NavLink to="/pedidos">Meus pedidos</NavLink>}
+          {conta.data?.papel === "admin" && <NavLink to="/painel">Painel</NavLink>}
           {conta.data === null && <NavLink to="/entrar">Entrar</NavLink>}
         </nav>
         {conta.data && (

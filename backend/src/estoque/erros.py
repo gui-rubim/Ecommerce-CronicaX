@@ -30,6 +30,10 @@ class MuitosPedidosAbertos(ErroDeNegocio):
     codigo = "muitos_pedidos_abertos"
 
 
+class SkuEmUso(ErroDeNegocio):
+    codigo = "sku_em_uso"
+
+
 class NaoAutenticado(ErroDeNegocio):
     status = 401
     codigo = "nao_autenticado"

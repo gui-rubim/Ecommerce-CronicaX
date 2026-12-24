@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run src",
-    "tipos": "uv run --project ../backend python -m estoque.exportar_openapi openapi.json && openapi-typescript openapi.json -o src/logica/api/esquema.d.ts",
+    "tipos": "uv run --project ../backend python -m estoque.exportar_openapi openapi.json && openapi-typescript openapi.json --default-non-nullable=false -o src/logica/api/esquema.d.ts",
     "e2e": "playwright test"
   },
   "dependencies": {

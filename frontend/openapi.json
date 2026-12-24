@@ -1,6 +1,15 @@
 {
   "components": {
     "schemas": {
+      "Acao": {
+        "enum": [
+          "enviar",
+          "entregar",
+          "cancelar"
+        ],
+        "title": "Acao",
+        "type": "string"
+      },
       "CadastroEntrada": {
         "properties": {
           "email": {
@@ -205,6 +214,29 @@
         "title": "Erro",
         "type": "object"
       },
+      "EstoqueBaixo": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "quantidade": {
+            "title": "Quantidade",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "quantidade"
+        ],
+        "title": "EstoqueBaixo",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -363,6 +395,82 @@
         "title": "LoginEntrada",
         "type": "object"
       },
+      "MovimentacaoEntrada": {
+        "properties": {
+          "motivo": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Motivo",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "entrada",
+              "ajuste"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "variacao": {
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Variacao",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tipo",
+          "variacao",
+          "motivo"
+        ],
+        "title": "MovimentacaoEntrada",
+        "type": "object"
+      },
+      "MovimentacaoSaida": {
+        "properties": {
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "motivo": {
+            "title": "Motivo",
+            "type": "string"
+          },
+          "pedido_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pedido Id"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoMovimentacao"
+          },
+          "variacao": {
+            "title": "Variacao",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "variacao",
+          "motivo",
+          "pedido_id",
+          "criado_em"
+        ],
+        "title": "MovimentacaoSaida",
+        "type": "object"
+      },
       "Ordem": {
         "enum": [
           "novidades",
@@ -402,6 +510,37 @@
           "paginas"
         ],
         "title": "PaginaDeProdutos",
+        "type": "object"
+      },
+      "PaginaDoPainel": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ProdutoDoPainel"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "pagina": {
+            "title": "Pagina",
+            "type": "integer"
+          },
+          "paginas": {
+            "title": "Paginas",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itens",
+          "total",
+          "pagina",
+          "paginas"
+        ],
+        "title": "PaginaDoPainel",
         "type": "object"
       },
       "Papel": {
@@ -554,6 +693,171 @@
         "title": "PedidoSaida",
         "type": "object"
       },
+      "ProdutoAlterado": {
+        "additionalProperties": false,
+        "description": "Só o que for enviado muda. A quantidade só muda por movimentação.",
+        "properties": {
+          "ativo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ativo"
+          },
+          "descricao": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "minLength": 0,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descricao"
+          },
+          "nome": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "preco_centavos": {
+            "anyOf": [
+              {
+                "maximum": 100000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preco Centavos"
+          }
+        },
+        "title": "ProdutoAlterado",
+        "type": "object"
+      },
+      "ProdutoDoPainel": {
+        "properties": {
+          "ativo": {
+            "title": "Ativo",
+            "type": "boolean"
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaSaida"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "imagens": {
+            "items": {
+              "$ref": "#/components/schemas/ImagemSaida"
+            },
+            "title": "Imagens",
+            "type": "array"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "preco_centavos": {
+            "title": "Preco Centavos",
+            "type": "integer"
+          },
+          "quantidade": {
+            "title": "Quantidade",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "slug",
+          "nome",
+          "descricao",
+          "preco_centavos",
+          "quantidade",
+          "categoria",
+          "imagens",
+          "ativo"
+        ],
+        "title": "ProdutoDoPainel",
+        "type": "object"
+      },
+      "ProdutoNovo": {
+        "properties": {
+          "categoria": {
+            "title": "Categoria",
+            "type": "string"
+          },
+          "descricao": {
+            "default": "",
+            "maxLength": 5000,
+            "minLength": 0,
+            "title": "Descricao",
+            "type": "string"
+          },
+          "imagem_url": {
+            "default": "/produtos/sem-foto.svg",
+            "maxLength": 500,
+            "pattern": "^(https://|/[^/])",
+            "title": "Imagem Url",
+            "type": "string"
+          },
+          "nome": {
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Nome",
+            "type": "string"
+          },
+          "preco_centavos": {
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Preco Centavos",
+            "type": "integer"
+          },
+          "sku": {
+            "pattern": "^[A-Za-z0-9-]{2,40}$",
+            "title": "Sku",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku",
+          "nome",
+          "preco_centavos",
+          "categoria"
+        ],
+        "title": "ProdutoNovo",
+        "type": "object"
+      },
       "ProdutoSaida": {
         "properties": {
           "categoria": {
@@ -609,6 +913,37 @@
         "title": "ProdutoSaida",
         "type": "object"
       },
+      "Resumo": {
+        "properties": {
+          "estoque_baixo": {
+            "items": {
+              "$ref": "#/components/schemas/EstoqueBaixo"
+            },
+            "title": "Estoque Baixo",
+            "type": "array"
+          },
+          "pedidos_a_enviar": {
+            "title": "Pedidos A Enviar",
+            "type": "integer"
+          },
+          "pedidos_aguardando_pagamento": {
+            "title": "Pedidos Aguardando Pagamento",
+            "type": "integer"
+          },
+          "vendas_centavos": {
+            "title": "Vendas Centavos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "vendas_centavos",
+          "pedidos_a_enviar",
+          "pedidos_aguardando_pagamento",
+          "estoque_baixo"
+        ],
+        "title": "Resumo",
+        "type": "object"
+      },
       "Saude": {
         "properties": {
           "status": {
@@ -631,6 +966,16 @@
           "expirado"
         ],
         "title": "StatusPedido",
+        "type": "string"
+      },
+      "TipoMovimentacao": {
+        "enum": [
+          "entrada",
+          "ajuste",
+          "reserva",
+          "devolucao"
+        ],
+        "title": "TipoMovimentacao",
         "type": "string"
       },
       "ValidationError": {
@@ -921,6 +1266,789 @@
         "summary": "Sai da conta",
         "tags": [
           "conta"
+        ]
+      }
+    },
+    "/api/painel/pedidos": {
+      "get": {
+        "operationId": "listar_pedidos_api_painel_pedidos_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/StatusPedido"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PedidoSaida"
+                  },
+                  "title": "Response Listar Pedidos Api Painel Pedidos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lista os últimos 100 pedidos",
+        "tags": [
+          "painel"
+        ]
+      }
+    },
+    "/api/painel/pedidos/{pedido_id}/{acao}": {
+      "post": {
+        "operationId": "avancar_pedido_api_painel_pedidos__pedido_id___acao__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pedido_id",
+            "required": true,
+            "schema": {
+              "title": "Pedido Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "acao",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Acao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Marca como enviado ou entregue, ou cancela antes do pagamento",
+        "tags": [
+          "painel"
+        ]
+      }
+    },
+    "/api/painel/produtos": {
+      "get": {
+        "operationId": "listar_produtos_api_painel_produtos_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Busca"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Pagina",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDoPainel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lista todos os produtos, inclusive desativados",
+        "tags": [
+          "painel"
+        ]
+      },
+      "post": {
+        "operationId": "criar_produto_api_painel_produtos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdutoNovo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoDoPainel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cadastra um produto, com estoque zero",
+        "tags": [
+          "painel"
+        ]
+      }
+    },
+    "/api/painel/produtos/{produto_id}": {
+      "get": {
+        "operationId": "obter_produto_api_painel_produtos__produto_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "produto_id",
+            "required": true,
+            "schema": {
+              "title": "Produto Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoDoPainel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mostra um produto",
+        "tags": [
+          "painel"
+        ]
+      },
+      "patch": {
+        "operationId": "alterar_produto_api_painel_produtos__produto_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "produto_id",
+            "required": true,
+            "schema": {
+              "title": "Produto Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdutoAlterado"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoDoPainel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Altera um produto",
+        "tags": [
+          "painel"
+        ]
+      }
+    },
+    "/api/painel/produtos/{produto_id}/movimentacoes": {
+      "get": {
+        "operationId": "listar_movimentacoes_api_painel_produtos__produto_id__movimentacoes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "produto_id",
+            "required": true,
+            "schema": {
+              "title": "Produto Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MovimentacaoSaida"
+                  },
+                  "title": "Response Listar Movimentacoes Api Painel Produtos  Produto Id  Movimentacoes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Histórico de estoque do produto",
+        "tags": [
+          "painel"
+        ]
+      },
+      "post": {
+        "operationId": "movimentar_estoque_api_painel_produtos__produto_id__movimentacoes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "produto_id",
+            "required": true,
+            "schema": {
+              "title": "Produto Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovimentacaoEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoDoPainel"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Registra uma entrada ou um ajuste de estoque",
+        "tags": [
+          "painel"
+        ]
+      }
+    },
+    "/api/painel/resumo": {
+      "get": {
+        "operationId": "resumir_api_painel_resumo_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Resumo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Vendas, pedidos a enviar e estoque baixo",
+        "tags": [
+          "painel"
         ]
       }
     },

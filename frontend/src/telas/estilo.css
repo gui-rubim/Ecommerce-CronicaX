@@ -19,7 +19,8 @@ a {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   padding: 0.5rem 0.75rem;
 }
@@ -84,7 +85,7 @@ footer {
   max-width: 24rem;
 }
 
-.formulario label {
+.formulario label:not(.marcar) {
   display: grid;
 }
 
@@ -108,4 +109,18 @@ footer {
 
 [role="alert"] {
   color: #a11a1a;
+}
+
+.tabela {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 1rem 0.5rem 0;
+  text-align: left;
 }

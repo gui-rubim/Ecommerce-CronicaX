@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from estoque.erros import ErroDeNegocio, responder_erro_de_negocio
-from estoque.rotas import carrinho, catalogo, contas, pedidos, saude
+from estoque.rotas import carrinho, catalogo, contas, painel, pedidos, saude
 from estoque.seguranca import recusar_outros_sites
 
 app = FastAPI(
@@ -14,5 +14,5 @@ app = FastAPI(
 )
 app.middleware("http")(recusar_outros_sites)
 app.add_exception_handler(ErroDeNegocio, responder_erro_de_negocio)
-for modulo in (saude, catalogo, carrinho, contas, pedidos):
+for modulo in (saude, catalogo, carrinho, contas, pedidos, painel):
     app.include_router(modulo.rotas, prefix="/api")
