@@ -96,6 +96,11 @@ export function Carrinho() {
           <strong>{formatarPreco(dados.total_centavos)}</strong>
         </dd>
       </dl>
+      {dados.pode_comprar ? (
+        <Link to="/checkout">Finalizar pedido</Link>
+      ) : (
+        <p>Ajuste o carrinho para finalizar.</p>
+      )}
     </>
   );
 }

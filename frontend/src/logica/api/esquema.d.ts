@@ -93,6 +93,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pedidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista os meus pedidos */
+        get: operations["listar_api_pedidos_get"];
+        put?: never;
+        /** Cria o pedido e reserva o estoque por 30 minutos */
+        post: operations["criar_api_pedidos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pedidos/{pedido_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mostra um pedido meu */
+        get: operations["obter_api_pedidos__pedido_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pedidos/{pedido_id}/cancelamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancela um pedido ainda não pago e devolve o estoque */
+        post: operations["cancelar_api_pedidos__pedido_id__cancelamento_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/produtos": {
         parameters: {
             query?: never;
@@ -196,6 +248,28 @@ export interface components {
             nome: string;
             papel: components["schemas"]["Papel"];
         };
+        /** Endereco */
+        Endereco: {
+            /** Bairro */
+            bairro: string;
+            /** Cep */
+            cep: string;
+            /** Cidade */
+            cidade: string;
+            /**
+             * Complemento
+             * @default
+             */
+            complemento: string;
+            /** Destinatario */
+            destinatario: string;
+            /** Logradouro */
+            logradouro: string;
+            /** Numero */
+            numero: string;
+            /** Uf */
+            uf: string;
+        };
         /** Erro */
         Erro: {
             /** Codigo */
@@ -214,6 +288,17 @@ export interface components {
             texto_alternativo: string;
             /** Url */
             url: string;
+        };
+        /** ItemDoPedido */
+        ItemDoPedido: {
+            /** Nome */
+            nome: string;
+            /** Preco Centavos */
+            preco_centavos: number;
+            /** Produto Id */
+            produto_id: number;
+            /** Quantidade */
+            quantidade: number;
         };
         /** ItemEntrada */
         ItemEntrada: {
@@ -275,6 +360,66 @@ export interface components {
          * @enum {string}
          */
         Papel: "cliente" | "admin";
+        /** PedidoEntrada */
+        PedidoEntrada: {
+            /**
+             * Chave
+             * Format: uuid
+             * @description Gerada pelo site. Repetir a chave devolve o mesmo pedido.
+             */
+            chave: string;
+            endereco: components["schemas"]["Endereco"];
+            /** Itens */
+            itens: components["schemas"]["ItemEntrada"][];
+        };
+        /** PedidoSaida */
+        PedidoSaida: {
+            /** Bairro */
+            bairro: string;
+            /** Cep */
+            cep: string;
+            /** Cidade */
+            cidade: string;
+            /**
+             * Complemento
+             * @default
+             */
+            complemento: string;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /** Destinatario */
+            destinatario: string;
+            /** Frete Centavos */
+            frete_centavos: number;
+            /** Id */
+            id: number;
+            /** Itens */
+            itens: components["schemas"]["ItemDoPedido"][];
+            /** Logradouro */
+            logradouro: string;
+            /** Numero */
+            numero: string;
+            /**
+             * Reserva Expira Em
+             * Format: date-time
+             */
+            reserva_expira_em: string;
+            /**
+             * Segundos Para Pagar
+             * @description Calculado aqui para não depender do relógio do cliente.
+             */
+            readonly segundos_para_pagar: number;
+            status: components["schemas"]["StatusPedido"];
+            /** Subtotal Centavos */
+            subtotal_centavos: number;
+            /** Total Centavos */
+            total_centavos: number;
+            /** Uf */
+            uf: string;
+        };
         /** ProdutoSaida */
         ProdutoSaida: {
             categoria: components["schemas"]["CategoriaSaida"];
@@ -304,6 +449,11 @@ export interface components {
              */
             status: "ok";
         };
+        /**
+         * StatusPedido
+         * @enum {string}
+         */
+        StatusPedido: "aguardando_pagamento" | "pago" | "enviado" | "entregue" | "cancelado" | "expirado";
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -525,6 +675,238 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_api_pedidos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoSaida"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    criar_api_pedidos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoEntrada"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoSaida"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obter_api_pedidos__pedido_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pedido_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoSaida"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancelar_api_pedidos__pedido_id__cancelamento_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pedido_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoSaida"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
             };
             /** @description Validation Error */
             422: {

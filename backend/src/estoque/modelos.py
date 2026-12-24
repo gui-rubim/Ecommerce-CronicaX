@@ -1,16 +1,19 @@
 from datetime import datetime
 from enum import StrEnum
+from uuid import UUID
 
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
     Enum,
     ForeignKey,
+    Index,
     MetaData,
     String,
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -99,6 +102,7 @@ class MovimentacaoEstoque(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     produto_id: Mapped[int] = mapped_column(ForeignKey("produtos.id"), index=True)
+    pedido_id: Mapped[int | None] = mapped_column(ForeignKey("pedidos.id"), index=True)
     tipo: Mapped[TipoMovimentacao] = mapped_column(
         coluna_enum(TipoMovimentacao, "tipo_movimentacao")
     )
@@ -143,3 +147,67 @@ class FalhaDeLogin(Base):
     # Hash de e-mail e IP juntos, para não guardar o IP de ninguém.
     chave: Mapped[str] = mapped_column(String(64), index=True)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class StatusPedido(StrEnum):
+    AGUARDANDO_PAGAMENTO = "aguardando_pagamento"
+    PAGO = "pago"
+    ENVIADO = "enviado"
+    ENTREGUE = "entregue"
+    CANCELADO = "cancelado"
+    EXPIRADO = "expirado"
+
+
+class Pedido(Base):
+    __tablename__ = "pedidos"
+    __table_args__ = (
+        UniqueConstraint("usuario_id", "chave"),
+        CheckConstraint(
+            "total_centavos = subtotal_centavos + frete_centavos", name="total_confere"
+        ),
+        Index(
+            "ix_pedidos_reservas_abertas",
+            "reserva_expira_em",
+            postgresql_where=text("status = 'aguardando_pagamento'"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
+    # Gerada pelo site. Repetir o envio com a mesma chave devolve o mesmo pedido.
+    chave: Mapped[UUID]
+    status: Mapped[StatusPedido] = mapped_column(
+        coluna_enum(StatusPedido, "status_pedido"), default=StatusPedido.AGUARDANDO_PAGAMENTO
+    )
+    reserva_expira_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    subtotal_centavos: Mapped[int]
+    frete_centavos: Mapped[int]
+    total_centavos: Mapped[int]
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    destinatario: Mapped[str] = mapped_column(String(120))
+    cep: Mapped[str] = mapped_column(String(8))
+    logradouro: Mapped[str] = mapped_column(String(160))
+    numero: Mapped[str] = mapped_column(String(20))
+    complemento: Mapped[str] = mapped_column(String(80), default="")
+    bairro: Mapped[str] = mapped_column(String(80))
+    cidade: Mapped[str] = mapped_column(String(80))
+    uf: Mapped[str] = mapped_column(String(2))
+
+    itens: Mapped[list["ItemPedido"]] = relationship(order_by="ItemPedido.id")
+
+
+class ItemPedido(Base):
+    __tablename__ = "itens_pedido"
+    __table_args__ = (
+        UniqueConstraint("pedido_id", "produto_id"),
+        CheckConstraint("quantidade > 0", name="quantidade_positiva"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    pedido_id: Mapped[int] = mapped_column(ForeignKey("pedidos.id"))
+    produto_id: Mapped[int] = mapped_column(ForeignKey("produtos.id"))
+    quantidade: Mapped[int]
+    # Nome e preço do momento da compra. Mudar o produto não altera pedidos antigos.
+    nome: Mapped[str] = mapped_column(String(160))
+    preco_centavos: Mapped[int]

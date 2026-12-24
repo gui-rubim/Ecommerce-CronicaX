@@ -125,6 +125,68 @@
         "title": "ContaSaida",
         "type": "object"
       },
+      "Endereco": {
+        "properties": {
+          "bairro": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Bairro",
+            "type": "string"
+          },
+          "cep": {
+            "pattern": "^\\d{8}$",
+            "title": "Cep",
+            "type": "string"
+          },
+          "cidade": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Cidade",
+            "type": "string"
+          },
+          "complemento": {
+            "default": "",
+            "maxLength": 80,
+            "minLength": 0,
+            "title": "Complemento",
+            "type": "string"
+          },
+          "destinatario": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Destinatario",
+            "type": "string"
+          },
+          "logradouro": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Logradouro",
+            "type": "string"
+          },
+          "numero": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Numero",
+            "type": "string"
+          },
+          "uf": {
+            "pattern": "^(AC|AL|AM|AP|BA|CE|DF|ES|GO|MA|MG|MS|MT|PA|PB|PE|PI|PR|RJ|RN|RO|RR|RS|SC|SE|SP|TO)$",
+            "title": "Uf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "destinatario",
+          "cep",
+          "logradouro",
+          "numero",
+          "bairro",
+          "cidade",
+          "uf"
+        ],
+        "title": "Endereco",
+        "type": "object"
+      },
       "Erro": {
         "properties": {
           "codigo": {
@@ -172,6 +234,34 @@
           "texto_alternativo"
         ],
         "title": "ImagemSaida",
+        "type": "object"
+      },
+      "ItemDoPedido": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "preco_centavos": {
+            "title": "Preco Centavos",
+            "type": "integer"
+          },
+          "produto_id": {
+            "title": "Produto Id",
+            "type": "integer"
+          },
+          "quantidade": {
+            "title": "Quantidade",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "produto_id",
+          "nome",
+          "quantidade",
+          "preco_centavos"
+        ],
+        "title": "ItemDoPedido",
         "type": "object"
       },
       "ItemEntrada": {
@@ -322,6 +412,148 @@
         "title": "Papel",
         "type": "string"
       },
+      "PedidoEntrada": {
+        "properties": {
+          "chave": {
+            "description": "Gerada pelo site. Repetir a chave devolve o mesmo pedido.",
+            "format": "uuid",
+            "title": "Chave",
+            "type": "string"
+          },
+          "endereco": {
+            "$ref": "#/components/schemas/Endereco"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemEntrada"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Itens",
+            "type": "array"
+          }
+        },
+        "required": [
+          "chave",
+          "itens",
+          "endereco"
+        ],
+        "title": "PedidoEntrada",
+        "type": "object"
+      },
+      "PedidoSaida": {
+        "properties": {
+          "bairro": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Bairro",
+            "type": "string"
+          },
+          "cep": {
+            "pattern": "^\\d{8}$",
+            "title": "Cep",
+            "type": "string"
+          },
+          "cidade": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Cidade",
+            "type": "string"
+          },
+          "complemento": {
+            "default": "",
+            "maxLength": 80,
+            "minLength": 0,
+            "title": "Complemento",
+            "type": "string"
+          },
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "destinatario": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Destinatario",
+            "type": "string"
+          },
+          "frete_centavos": {
+            "title": "Frete Centavos",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDoPedido"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "logradouro": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Logradouro",
+            "type": "string"
+          },
+          "numero": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Numero",
+            "type": "string"
+          },
+          "reserva_expira_em": {
+            "format": "date-time",
+            "title": "Reserva Expira Em",
+            "type": "string"
+          },
+          "segundos_para_pagar": {
+            "description": "Calculado aqui para não depender do relógio do cliente.",
+            "readOnly": true,
+            "title": "Segundos Para Pagar",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusPedido"
+          },
+          "subtotal_centavos": {
+            "title": "Subtotal Centavos",
+            "type": "integer"
+          },
+          "total_centavos": {
+            "title": "Total Centavos",
+            "type": "integer"
+          },
+          "uf": {
+            "pattern": "^(AC|AL|AM|AP|BA|CE|DF|ES|GO|MA|MG|MS|MT|PA|PB|PE|PI|PR|RJ|RN|RO|RR|RS|SC|SE|SP|TO)$",
+            "title": "Uf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "destinatario",
+          "cep",
+          "logradouro",
+          "numero",
+          "bairro",
+          "cidade",
+          "uf",
+          "id",
+          "status",
+          "itens",
+          "subtotal_centavos",
+          "frete_centavos",
+          "total_centavos",
+          "criado_em",
+          "reserva_expira_em",
+          "segundos_para_pagar"
+        ],
+        "title": "PedidoSaida",
+        "type": "object"
+      },
       "ProdutoSaida": {
         "properties": {
           "categoria": {
@@ -388,6 +620,18 @@
         },
         "title": "Saude",
         "type": "object"
+      },
+      "StatusPedido": {
+        "enum": [
+          "aguardando_pagamento",
+          "pago",
+          "enviado",
+          "entregue",
+          "cancelado",
+          "expirado"
+        ],
+        "title": "StatusPedido",
+        "type": "string"
       },
       "ValidationError": {
         "properties": {
@@ -677,6 +921,284 @@
         "summary": "Sai da conta",
         "tags": [
           "conta"
+        ]
+      }
+    },
+    "/api/pedidos": {
+      "get": {
+        "operationId": "listar_api_pedidos_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PedidoSaida"
+                  },
+                  "title": "Response Listar Api Pedidos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lista os meus pedidos",
+        "tags": [
+          "pedidos"
+        ]
+      },
+      "post": {
+        "operationId": "criar_api_pedidos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cria o pedido e reserva o estoque por 30 minutos",
+        "tags": [
+          "pedidos"
+        ]
+      }
+    },
+    "/api/pedidos/{pedido_id}": {
+      "get": {
+        "operationId": "obter_api_pedidos__pedido_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pedido_id",
+            "required": true,
+            "schema": {
+              "title": "Pedido Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mostra um pedido meu",
+        "tags": [
+          "pedidos"
+        ]
+      }
+    },
+    "/api/pedidos/{pedido_id}/cancelamento": {
+      "post": {
+        "operationId": "cancelar_api_pedidos__pedido_id__cancelamento_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pedido_id",
+            "required": true,
+            "schema": {
+              "title": "Pedido Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancela um pedido ainda não pago e devolve o estoque",
+        "tags": [
+          "pedidos"
         ]
       }
     },

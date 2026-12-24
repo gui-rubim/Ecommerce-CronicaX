@@ -9,6 +9,7 @@ from estoque.esquemas import CategoriaSaida, Erro, PaginaDeProdutos, ProdutoSaid
 from estoque.modelos import Categoria, Produto
 from estoque.servicos import catalogo
 from estoque.servicos.catalogo import Ordem
+from estoque.servicos.pedidos import liberar_reservas_vencidas
 
 rotas = APIRouter(tags=["catálogo"])
 
@@ -27,6 +28,7 @@ def listar_produtos(
     pagina: Annotated[int, Query(ge=1, le=10_000)] = 1,
     por_pagina: Annotated[int, Query(ge=1, le=48)] = 12,
 ) -> PaginaDeProdutos:
+    liberar_reservas_vencidas(sessao)
     produtos, total = catalogo.listar_produtos(
         sessao,
         busca=busca.strip() if busca else None,
@@ -50,4 +52,5 @@ def listar_produtos(
     responses={404: {"model": Erro}},
 )
 def obter_produto(slug: str, sessao: SessaoBanco) -> Produto:
+    liberar_reservas_vencidas(sessao)
     return catalogo.obter_produto(sessao, slug)

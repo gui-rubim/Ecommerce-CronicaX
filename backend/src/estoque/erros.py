@@ -22,6 +22,14 @@ class EstoqueInsuficiente(ErroDeNegocio):
     codigo = "estoque_insuficiente"
 
 
+class PedidoNaoPermiteAcao(ErroDeNegocio):
+    codigo = "pedido_nao_permite"
+
+
+class MuitosPedidosAbertos(ErroDeNegocio):
+    codigo = "muitos_pedidos_abertos"
+
+
 class NaoAutenticado(ErroDeNegocio):
     status = 401
     codigo = "nao_autenticado"

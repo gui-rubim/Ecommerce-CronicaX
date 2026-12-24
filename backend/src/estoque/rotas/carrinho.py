@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from estoque.banco import SessaoBanco
 from estoque.esquemas import CarrinhoEntrada, CarrinhoSaida, LinhaDoCarrinho
 from estoque.servicos.carrinho import calcular_frete, montar_linhas
+from estoque.servicos.pedidos import liberar_reservas_vencidas
 
 rotas = APIRouter(tags=["carrinho"])
 
@@ -10,6 +11,7 @@ rotas = APIRouter(tags=["carrinho"])
 @rotas.post("/carrinho", summary="Calcula o carrinho com preço e estoque atuais")
 def calcular(dados: CarrinhoEntrada, sessao: SessaoBanco) -> CarrinhoSaida:
     """Só calcula. Nada é reservado até o pedido ser criado."""
+    liberar_reservas_vencidas(sessao)
     linhas = montar_linhas(sessao, {item.produto_id: item.quantidade for item in dados.itens})
     subtotal = sum(linha.total_centavos for linha in linhas)
     frete = calcular_frete(subtotal) if linhas else 0

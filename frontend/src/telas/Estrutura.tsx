@@ -19,6 +19,7 @@ export function Estrutura() {
         <nav aria-label="Principal">
           <NavLink to="/produtos">Produtos</NavLink>
           <NavLink to="/carrinho">Carrinho ({unidades})</NavLink>
+          {conta.data && <NavLink to="/pedidos">Meus pedidos</NavLink>}
           {conta.data === null && <NavLink to="/entrar">Entrar</NavLink>}
         </nav>
         {conta.data && (

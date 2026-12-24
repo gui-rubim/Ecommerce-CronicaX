@@ -1,4 +1,6 @@
+from datetime import UTC, datetime
 from typing import Annotated
+from uuid import UUID
 
 from pydantic import (
     AfterValidator,
@@ -8,9 +10,10 @@ from pydantic import (
     Field,
     SecretStr,
     StringConstraints,
+    computed_field,
 )
 
-from estoque.modelos import Papel
+from estoque.modelos import Papel, StatusPedido
 
 
 class Saida(BaseModel):
@@ -105,3 +108,51 @@ class CarrinhoSaida(BaseModel):
     frete_centavos: int
     total_centavos: int
     pode_comprar: bool
+
+
+def _texto(maximo: int, minimo: int = 1) -> StringConstraints:
+    return StringConstraints(strip_whitespace=True, min_length=minimo, max_length=maximo)
+
+
+UFS = "AC|AL|AM|AP|BA|CE|DF|ES|GO|MA|MG|MS|MT|PA|PB|PE|PI|PR|RJ|RN|RO|RR|RS|SC|SE|SP|TO"
+
+
+class Endereco(Saida):
+    destinatario: Annotated[str, _texto(120, 2)]
+    cep: Annotated[str, StringConstraints(pattern=r"^\d{8}$")]
+    logradouro: Annotated[str, _texto(160)]
+    numero: Annotated[str, _texto(20)]
+    complemento: Annotated[str, _texto(80, 0)] = ""
+    bairro: Annotated[str, _texto(80)]
+    cidade: Annotated[str, _texto(80)]
+    uf: Annotated[str, StringConstraints(pattern=f"^({UFS})$")]
+
+
+class PedidoEntrada(BaseModel):
+    chave: UUID = Field(description="Gerada pelo site. Repetir a chave devolve o mesmo pedido.")
+    itens: Itens
+    endereco: Endereco
+
+
+class ItemDoPedido(Saida):
+    produto_id: int
+    nome: str
+    quantidade: int
+    preco_centavos: int
+
+
+class PedidoSaida(Endereco):
+    id: int
+    status: StatusPedido
+    itens: list[ItemDoPedido]
+    subtotal_centavos: int
+    frete_centavos: int
+    total_centavos: int
+    criado_em: datetime
+    reserva_expira_em: datetime
+
+    @computed_field(description="Calculado aqui para não depender do relógio do cliente.")
+    def segundos_para_pagar(self) -> int:
+        if self.status is not StatusPedido.AGUARDANDO_PAGAMENTO:
+            return 0
+        return max(0, int((self.reserva_expira_em - datetime.now(UTC)).total_seconds()))

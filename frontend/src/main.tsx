@@ -6,10 +6,13 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { consultas } from "./logica/consultas";
 import { Carrinho } from "./telas/Carrinho";
 import { Catalogo } from "./telas/Catalogo";
+import { Checkout } from "./telas/Checkout";
 import { CriarConta, Entrar } from "./telas/Conta";
 import { Estrutura } from "./telas/Estrutura";
+import { ExigeLogin } from "./telas/ExigeLogin";
 import { Inicio } from "./telas/Inicio";
 import { NaoEncontrada } from "./telas/NaoEncontrada";
+import { DetalheDoPedido, MeusPedidos } from "./telas/Pedidos";
 import { Produto } from "./telas/Produto";
 import "./telas/estilo.css";
 
@@ -25,6 +28,11 @@ createRoot(document.getElementById("raiz")!).render(
             <Route path="/carrinho" element={<Carrinho />} />
             <Route path="/entrar" element={<Entrar />} />
             <Route path="/criar-conta" element={<CriarConta />} />
+            <Route element={<ExigeLogin />}>
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/pedidos" element={<MeusPedidos />} />
+              <Route path="/pedidos/:id" element={<DetalheDoPedido />} />
+            </Route>
             <Route path="*" element={<NaoEncontrada />} />
           </Route>
         </Routes>
