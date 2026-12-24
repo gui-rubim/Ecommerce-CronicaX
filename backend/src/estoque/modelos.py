@@ -195,6 +195,12 @@ class Pedido(Base):
     uf: Mapped[str] = mapped_column(String(2))
 
     itens: Mapped[list["ItemPedido"]] = relationship(order_by="ItemPedido.id")
+    pagamentos: Mapped[list["Pagamento"]] = relationship(order_by="Pagamento.id")
+
+    @property
+    def pagamento(self) -> "Pagamento | None":
+        """A tentativa mais recente."""
+        return self.pagamentos[-1] if self.pagamentos else None
 
 
 class ItemPedido(Base):
@@ -211,3 +217,38 @@ class ItemPedido(Base):
     # Nome e preço do momento da compra. Mudar o produto não altera pedidos antigos.
     nome: Mapped[str] = mapped_column(String(160))
     preco_centavos: Mapped[int]
+
+
+class StatusPagamento(StrEnum):
+    PENDENTE = "pendente"
+    APROVADO = "aprovado"
+    RECUSADO = "recusado"
+    ESTORNADO = "estornado"
+
+
+class Pagamento(Base):
+    __tablename__ = "pagamentos"
+    __table_args__ = (
+        CheckConstraint("valor_centavos >= 0", name="valor_nao_negativo"),
+        # Segunda barreira contra cobrança dupla, caso o código erre.
+        Index(
+            "uq_pagamentos_um_pendente",
+            "pedido_id",
+            unique=True,
+            postgresql_where=text("status = 'pendente'"),
+        ),
+        Index(
+            "uq_pagamentos_um_aprovado",
+            "pedido_id",
+            unique=True,
+            postgresql_where=text("status = 'aprovado'"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    pedido_id: Mapped[int] = mapped_column(ForeignKey("pedidos.id"), index=True)
+    status: Mapped[StatusPagamento] = mapped_column(
+        coluna_enum(StatusPagamento, "status_pagamento"), default=StatusPagamento.PENDENTE
+    )
+    valor_centavos: Mapped[int]
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

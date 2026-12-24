@@ -14,6 +14,8 @@ from estoque.modelos import FalhaDeLogin, Papel, SessaoDeUsuario, Usuario
 DURACAO_DA_SESSAO = timedelta(days=7)
 JANELA_DE_FALHAS = timedelta(minutes=15)
 MAXIMO_DE_FALHAS = 5
+# O domínio .example é reservado e nunca pertence a alguém.
+EMAIL_DO_ADMIN_DE_DEMONSTRACAO = "administracao@almox.example"
 
 _senhas = PasswordHasher()
 # Conferido quando o e-mail não existe, para a resposta demorar o mesmo tempo.
@@ -37,6 +39,21 @@ def criar_usuario(
     if usuario is None:
         raise EmailEmUso("Já existe uma conta com este e-mail.")
     return usuario
+
+
+def obter_conta_de_demonstracao(sessao: Session, papel: Papel) -> Usuario:
+    """O administrador é um só. Cada cliente é novo, para ninguém ver o pedido do outro."""
+    if papel is Papel.ADMIN:
+        nome, email = "Administração", EMAIL_DO_ADMIN_DE_DEMONSTRACAO
+        existente = sessao.scalar(
+            select(Usuario).where(Usuario.email == email, Usuario.papel == Papel.ADMIN)
+        )
+        if existente:
+            return existente
+    else:
+        nome, email = "Visitante", f"visitante-{secrets.token_hex(8)}@almox.example"
+    # Ninguém conhece a senha, então só dá para entrar pelo botão da demonstração.
+    return criar_usuario(sessao, nome=nome, email=email, senha=secrets.token_urlsafe(), papel=papel)
 
 
 def autenticar(sessao: Session, *, email: str, senha: str, ip: str) -> Usuario:

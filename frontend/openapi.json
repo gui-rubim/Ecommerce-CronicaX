@@ -134,6 +134,19 @@
         "title": "ContaSaida",
         "type": "object"
       },
+      "DemonstracaoSaida": {
+        "properties": {
+          "ativa": {
+            "title": "Ativa",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ativa"
+        ],
+        "title": "DemonstracaoSaida",
+        "type": "object"
+      },
       "Endereco": {
         "properties": {
           "bairro": {
@@ -194,6 +207,18 @@
           "uf"
         ],
         "title": "Endereco",
+        "type": "object"
+      },
+      "EntradaNaDemonstracao": {
+        "properties": {
+          "papel": {
+            "$ref": "#/components/schemas/Papel"
+          }
+        },
+        "required": [
+          "papel"
+        ],
+        "title": "EntradaNaDemonstracao",
         "type": "object"
       },
       "Erro": {
@@ -481,6 +506,28 @@
         "title": "Ordem",
         "type": "string"
       },
+      "PagamentoSaida": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusPagamento"
+          },
+          "valor_centavos": {
+            "title": "Valor Centavos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "valor_centavos"
+        ],
+        "title": "PagamentoSaida",
+        "type": "object"
+      },
       "PaginaDeProdutos": {
         "properties": {
           "itens": {
@@ -550,6 +597,89 @@
         ],
         "title": "Papel",
         "type": "string"
+      },
+      "PedidoDoPainel": {
+        "properties": {
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "endereco": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Endereco"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Oculto para o administrador de demonstração."
+          },
+          "frete_centavos": {
+            "title": "Frete Centavos",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDoPedido"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "pagamento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PagamentoSaida"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A tentativa mais recente."
+          },
+          "reserva_expira_em": {
+            "format": "date-time",
+            "title": "Reserva Expira Em",
+            "type": "string"
+          },
+          "segundos_para_pagar": {
+            "description": "Calculado aqui para não depender do relógio do cliente.",
+            "readOnly": true,
+            "title": "Segundos Para Pagar",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusPedido"
+          },
+          "subtotal_centavos": {
+            "title": "Subtotal Centavos",
+            "type": "integer"
+          },
+          "total_centavos": {
+            "title": "Total Centavos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "itens",
+          "subtotal_centavos",
+          "frete_centavos",
+          "total_centavos",
+          "criado_em",
+          "reserva_expira_em",
+          "pagamento",
+          "endereco",
+          "segundos_para_pagar"
+        ],
+        "title": "PedidoDoPainel",
+        "type": "object"
       },
       "PedidoEntrada": {
         "properties": {
@@ -644,6 +774,17 @@
             "title": "Numero",
             "type": "string"
           },
+          "pagamento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PagamentoSaida"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A tentativa mais recente."
+          },
           "reserva_expira_em": {
             "format": "date-time",
             "title": "Reserva Expira Em",
@@ -688,6 +829,7 @@
           "total_centavos",
           "criado_em",
           "reserva_expira_em",
+          "pagamento",
           "segundos_para_pagar"
         ],
         "title": "PedidoSaida",
@@ -913,6 +1055,26 @@
         "title": "ProdutoSaida",
         "type": "object"
       },
+      "RespostaDoBanco": {
+        "properties": {
+          "resultado": {
+            "$ref": "#/components/schemas/Resultado"
+          }
+        },
+        "required": [
+          "resultado"
+        ],
+        "title": "RespostaDoBanco",
+        "type": "object"
+      },
+      "Resultado": {
+        "enum": [
+          "aprovado",
+          "recusado"
+        ],
+        "title": "Resultado",
+        "type": "string"
+      },
       "Resumo": {
         "properties": {
           "estoque_baixo": {
@@ -955,6 +1117,16 @@
         },
         "title": "Saude",
         "type": "object"
+      },
+      "StatusPagamento": {
+        "enum": [
+          "pendente",
+          "aprovado",
+          "recusado",
+          "estornado"
+        ],
+        "title": "StatusPagamento",
+        "type": "string"
       },
       "StatusPedido": {
         "enum": [
@@ -1021,7 +1193,7 @@
     }
   },
   "info": {
-    "description": "Loja de equipamentos para empresas que não vende o que não tem.",
+    "description": "Loja com controle de estoque que não vende o que não tem.",
     "title": "Almox",
     "version": "0.1.0"
   },
@@ -1269,6 +1441,78 @@
         ]
       }
     },
+    "/api/demonstracao": {
+      "get": {
+        "operationId": "mostrar_api_demonstracao_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemonstracaoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Diz se a entrada sem cadastro está ligada",
+        "tags": [
+          "demonstração"
+        ]
+      }
+    },
+    "/api/demonstracao/entrar": {
+      "post": {
+        "operationId": "entrar_api_demonstracao_entrar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaNaDemonstracao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContaSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Entra sem cadastro, como cliente ou administrador",
+        "tags": [
+          "demonstração"
+        ]
+      }
+    },
     "/api/painel/pedidos": {
       "get": {
         "operationId": "listar_pedidos_api_painel_pedidos_get",
@@ -1296,7 +1540,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/PedidoSaida"
+                    "$ref": "#/components/schemas/PedidoDoPainel"
                   },
                   "title": "Response Listar Pedidos Api Painel Pedidos Get",
                   "type": "array"
@@ -1389,7 +1633,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PedidoSaida"
+                  "$ref": "#/components/schemas/PedidoDoPainel"
                 }
               }
             },
@@ -1446,7 +1690,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Marca como enviado ou entregue, ou cancela antes do pagamento",
+        "summary": "Marca como enviado ou entregue, ou cancela antes do envio",
         "tags": [
           "painel"
         ]
@@ -2327,6 +2571,242 @@
         "summary": "Cancela um pedido ainda não pago e devolve o estoque",
         "tags": [
           "pedidos"
+        ]
+      }
+    },
+    "/api/pedidos/{pedido_id}/pagamentos": {
+      "post": {
+        "operationId": "iniciar_api_pedidos__pedido_id__pagamentos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pedido_id",
+            "required": true,
+            "schema": {
+              "title": "Pedido Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Inicia o pagamento do pedido",
+        "tags": [
+          "pagamento simulado"
+        ]
+      }
+    },
+    "/api/pedidos/{pedido_id}/pagamentos/{pagamento_id}/resposta": {
+      "post": {
+        "description": "Pode chegar repetida ou depois de a reserva vencer. Sem estoque para atender, o valor é estornado.",
+        "operationId": "responder_api_pedidos__pedido_id__pagamentos__pagamento_id__resposta_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pedido_id",
+            "required": true,
+            "schema": {
+              "title": "Pedido Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "pagamento_id",
+            "required": true,
+            "schema": {
+              "title": "Pagamento Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RespostaDoBanco"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Faz o papel do banco: aprova ou recusa",
+        "tags": [
+          "pagamento simulado"
+        ]
+      }
+    },
+    "/api/pedidos/{pedido_id}/vencimento": {
+      "post": {
+        "operationId": "vencer_api_pedidos__pedido_id__vencimento_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pedido_id",
+            "required": true,
+            "schema": {
+              "title": "Pedido Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Faz a reserva vencer agora, sem esperar 30 minutos",
+        "tags": [
+          "pagamento simulado"
         ]
       }
     },

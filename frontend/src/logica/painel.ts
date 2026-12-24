@@ -6,11 +6,16 @@ import type { Pedido } from "./pedidos";
 export type ProdutoDoPainel = Esquemas["ProdutoDoPainel"];
 export type Acao = Esquemas["Acao"];
 
+const CANCELAR = { acao: "cancelar", nome: "Cancelar" } as const;
+
 /** O que a loja pode fazer com o pedido em cada situação. */
-export const ACOES: Partial<Record<Pedido["status"], { acao: Acao; nome: string }>> = {
-  aguardando_pagamento: { acao: "cancelar", nome: "Cancelar" },
-  pago: { acao: "enviar", nome: "Marcar como enviado" },
-  enviado: { acao: "entregar", nome: "Marcar como entregue" },
+export const ACOES: Partial<Record<Pedido["status"], { acao: Acao; nome: string }[]>> = {
+  aguardando_pagamento: [CANCELAR],
+  pago: [
+    { acao: "enviar", nome: "Marcar como enviado" },
+    { ...CANCELAR, nome: "Cancelar e estornar" },
+  ],
+  enviado: [{ acao: "entregar", nome: "Marcar como entregue" }],
 };
 
 export const NOMES_DAS_MOVIMENTACOES: Record<Esquemas["TipoMovimentacao"], string> = {

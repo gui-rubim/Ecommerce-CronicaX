@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { useCarrinhoCalculado, useItensDoCarrinho } from "../logica/carrinho";
+import { ENDERECO_FICTICIO } from "../logica/demonstracao";
 import { formatarPreco } from "../logica/dinheiro";
 import { buscarCep, soDigitos, UFS } from "../logica/endereco";
 import { useCriarPedido } from "../logica/pedidos";
@@ -20,9 +21,12 @@ export function Checkout() {
     definirAvisoDoCep("Buscando endereço...");
     const achado = await buscarCep(cep);
     definirAvisoDoCep(achado ? "" : "CEP não encontrado. Preencha o endereço.");
-    if (!achado || !formulario.current) return;
-    for (const [nome, valor] of Object.entries(achado)) {
-      const campo = formulario.current.elements.namedItem(nome);
+    if (achado) preencher(achado);
+  }
+
+  function preencher(dados: Partial<typeof ENDERECO_FICTICIO>) {
+    for (const [nome, valor] of Object.entries(dados)) {
+      const campo = formulario.current?.elements.namedItem(nome);
       if (valor && (campo instanceof HTMLInputElement || campo instanceof HTMLSelectElement)) {
         campo.value = valor;
       }
@@ -65,7 +69,10 @@ export function Checkout() {
     >
       <title>Finalizar pedido | Almox</title>
       <h1>Finalizar pedido</h1>
-      <p>Esta loja é uma demonstração. Use um endereço fictício.</p>
+      <p>Esta loja é uma demonstração. Não use dados reais.</p>
+      <button type="button" onClick={() => preencher(ENDERECO_FICTICIO)}>
+        Preencher com endereço fictício
+      </button>
       <label>
         Destinatário
         <input name="destinatario" autoComplete="name" minLength={2} maxLength={120} required />

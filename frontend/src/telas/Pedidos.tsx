@@ -11,6 +11,7 @@ import {
   type Pedido,
 } from "../logica/pedidos";
 import { Aviso } from "./Aviso";
+import { Pagamento } from "./Pagamento";
 
 export function MeusPedidos() {
   const pedidos = usePedidos();
@@ -71,6 +72,7 @@ export function DetalheDoPedido() {
       {pedido.status === "aguardando_pagamento" && (
         <Reserva pedido={pedido} recebidoEm={consulta.dataUpdatedAt} />
       )}
+      <Pagamento pedido={pedido} />
       <ul>
         {pedido.itens.map((item) => (
           <li key={item.produto_id}>

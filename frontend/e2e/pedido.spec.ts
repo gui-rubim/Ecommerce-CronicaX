@@ -28,7 +28,7 @@ test("do carrinho vazio de conta até o pedido reservado e cancelado", async ({ 
   await expect(page).toHaveURL(/\/pedidos\/\d+$/);
   await expect(page.getByText("Aguardando pagamento")).toBeVisible();
   await expect(page.getByRole("timer")).toHaveText(/^(30:00|29:\d\d)$/);
-  await expect(page.getByText("R$ 378,00")).toBeVisible();
+  await expect(page.getByText("R$ 378,00", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Carrinho (0)" })).toBeVisible();
 
   await page.getByRole("button", { name: "Cancelar pedido" }).click();

@@ -39,10 +39,10 @@ test("sai da conta e recusa senha errada", async ({ page }) => {
   const email = await preencherCadastro(page, novoEmail());
   await page.getByRole("button", { name: "Sair" }).click();
 
-  await page.getByRole("link", { name: "Entrar" }).click();
+  await page.getByRole("link", { name: "Entrar", exact: true }).click();
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill("senha-errada");
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
 
   await expect(page.getByRole("alert")).toHaveText("E-mail ou senha incorretos.");
 });

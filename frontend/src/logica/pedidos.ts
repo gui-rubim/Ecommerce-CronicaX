@@ -32,7 +32,7 @@ export function usePedido(id: number) {
 }
 
 /** Tudo o que depende do estoque ou da lista de pedidos precisa ser buscado de novo. */
-function useAtualizarTudo() {
+export function useAtualizarTudo() {
   const consultas = useQueryClient();
   return () => {
     for (const chave of ["pedidos", "produtos", "produto", "carrinho"]) {

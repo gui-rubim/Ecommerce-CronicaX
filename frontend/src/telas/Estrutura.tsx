@@ -2,12 +2,13 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router";
 
 import { useItensDoCarrinho } from "../logica/carrinho";
 import { useConta, useSair } from "../logica/conta";
-import { NOME_DA_LOJA } from "../logica/loja";
+import { NOME_DA_LOJA, useLojaAcordando } from "../logica/loja";
 
 export function Estrutura() {
   const conta = useConta();
   const sair = useSair();
   const navegar = useNavigate();
+  const acordando = useLojaAcordando();
   const unidades = useItensDoCarrinho().reduce((soma, item) => soma + item.quantidade, 0);
 
   return (
@@ -35,6 +36,11 @@ export function Estrutura() {
           </span>
         )}
       </header>
+      {acordando && (
+        <p role="status" className="acordando">
+          A loja estava sem visitas e está acordando. Isso leva cerca de 1 minuto.
+        </p>
+      )}
       <main>
         <Outlet />
       </main>

@@ -10,7 +10,7 @@ test("administrador cadastra, abastece e desativa um produto", async ({ page }) 
   await page.goto("/entrar?voltar=/painel");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill(senha);
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Resumo" })).toBeVisible();
 
   await page.getByRole("link", { name: "Produtos e estoque" }).click();

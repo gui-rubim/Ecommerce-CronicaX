@@ -27,6 +27,8 @@ services:
       DATABASE_URL: postgresql+psycopg://estoque:${POSTGRES_PASSWORD:-estoque}@db:5432/estoque
       # Só para uso local: sem HTTPS e com o site na frente repassando o IP.
       COOKIE_SEGURO: "false"
+      # Entrada sem senha, e pedidos e produtos voltam ao estado inicial sempre que a API sobe.
+      MODO_DEMONSTRACAO: "true"
       FORWARDED_ALLOW_IPS: "*"
     ports:
       - "127.0.0.1:8000:8000"

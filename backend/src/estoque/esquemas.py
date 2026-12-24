@@ -14,7 +14,7 @@ from pydantic import (
     model_validator,
 )
 
-from estoque.modelos import Papel, StatusPedido, TipoMovimentacao
+from estoque.modelos import Papel, StatusPagamento, StatusPedido, TipoMovimentacao
 
 
 class Saida(BaseModel):
@@ -142,7 +142,13 @@ class ItemDoPedido(Saida):
     preco_centavos: int
 
 
-class PedidoSaida(Endereco):
+class PagamentoSaida(Saida):
+    id: int
+    status: StatusPagamento
+    valor_centavos: int
+
+
+class PedidoBase(Saida):
     id: int
     status: StatusPedido
     itens: list[ItemDoPedido]
@@ -151,12 +157,21 @@ class PedidoSaida(Endereco):
     total_centavos: int
     criado_em: datetime
     reserva_expira_em: datetime
+    pagamento: PagamentoSaida | None = Field(description="A tentativa mais recente.")
 
     @computed_field(description="Calculado aqui para não depender do relógio do cliente.")
     def segundos_para_pagar(self) -> int:
         if self.status is not StatusPedido.AGUARDANDO_PAGAMENTO:
             return 0
         return max(0, int((self.reserva_expira_em - datetime.now(UTC)).total_seconds()))
+
+
+class PedidoSaida(PedidoBase, Endereco):
+    pass
+
+
+class PedidoDoPainel(PedidoBase):
+    endereco: Endereco | None = Field(description="Oculto para o administrador de demonstração.")
 
 
 class ProdutoDoPainel(ProdutoSaida):

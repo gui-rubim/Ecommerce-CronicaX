@@ -11,6 +11,8 @@ class Configuracao(BaseSettings):
     cookie_seguro: bool = True
     # Endereços do site, quando ele fica em um domínio diferente do da API.
     origens_permitidas: list[str] = []
+    # Libera a entrada sem senha e APAGA pedidos e produtos sempre que a API sobe.
+    modo_demonstracao: bool = False
 
 
 @lru_cache

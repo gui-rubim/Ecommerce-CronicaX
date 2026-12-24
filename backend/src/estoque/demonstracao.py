@@ -1,11 +1,35 @@
-"""Cadastra os produtos de demonstração. Pode rodar várias vezes sem duplicar nada."""
+"""Deixa a loja de demonstração no estado inicial: produtos, estoque e alguns pedidos.
 
-from sqlalchemy import select
+Roda sempre que a API sobe, e só faz algo com MODO_DEMONSTRACAO=true, porque apaga
+pedidos, produtos e clientes. Administradores criados por comando continuam existindo.
+"""
+
+import secrets
+from datetime import UTC, datetime, timedelta
+from uuid import uuid4
+
+from sqlalchemy import delete, select, text, update
 from sqlalchemy.orm import Session
 
 from estoque.banco import obter_engine
-from estoque.modelos import Categoria, ImagemProduto, Produto, TipoMovimentacao
+from estoque.config import obter_configuracao
+from estoque.modelos import (
+    Categoria,
+    ImagemProduto,
+    MovimentacaoEstoque,
+    Papel,
+    Pedido,
+    Produto,
+    SessaoDeUsuario,
+    StatusPedido,
+    TipoMovimentacao,
+    Usuario,
+)
+from estoque.servicos.contas import criar_usuario, obter_conta_de_demonstracao
 from estoque.servicos.estoque import movimentar
+from estoque.servicos.pagamentos import iniciar_pagamento, receber_resposta
+from estoque.servicos.painel import avancar_pedido
+from estoque.servicos.pedidos import cancelar_pedido, criar_pedido
 from estoque.texto import gerar_slug
 
 CATEGORIAS = {
@@ -33,18 +57,48 @@ PRODUTOS = [
 ]  # fmt: skip
 
 
-def cadastrar(sessao: Session) -> int:
-    categorias = {c.slug: c for c in sessao.scalars(select(Categoria))}
-    for slug, nome in CATEGORIAS.items():
-        if slug not in categorias:
-            categorias[slug] = Categoria(slug=slug, nome=nome)
-            sessao.add(categorias[slug])
+# dias atrás, situação final, {sku: quantidade}
+PEDIDOS = [
+    (12, StatusPedido.ENTREGUE, {"NB-TP14": 3, "AC-DOCK": 3}),
+    (8, StatusPedido.ENTREGUE, {"AU-HEAD": 10}),
+    (5, StatusPedido.CANCELADO, {"MN-34UW": 1}),
+    (3, StatusPedido.ENVIADO, {"MN-27QHD": 4, "AC-TECL": 4}),
+    (1, StatusPedido.PAGO, {"NB-MBP14": 2}),
+    (0, StatusPedido.PAGO, {"AU-JBLGO": 2, "AC-TECL": 1}),
+]
 
-    existentes = set(sessao.scalars(select(Produto.sku)))
-    novos = 0
+ENDERECO_FICTICIO = {
+    "destinatario": "Empresa Fictícia",
+    "cep": "01001000",
+    "logradouro": "Praça da Sé",
+    "numero": "100",
+    "complemento": "",
+    "bairro": "Sé",
+    "cidade": "São Paulo",
+    "uf": "SP",
+}
+
+
+def limpar(sessao: Session) -> None:
+    # O TRUNCATE não avisa a sessão, que guardaria produtos que não existem mais.
+    sessao.expunge_all()
+    sessao.execute(
+        text(
+            "TRUNCATE pagamentos, itens_pedido, movimentacoes_estoque, pedidos,"
+            " imagens_produto, produtos, categorias, falhas_de_login RESTART IDENTITY"
+        )
+    )
+    clientes = select(Usuario.id).where(Usuario.papel == Papel.CLIENTE)
+    sessao.execute(delete(SessaoDeUsuario).where(SessaoDeUsuario.usuario_id.in_(clientes)))
+    sessao.execute(delete(Usuario).where(Usuario.papel == Papel.CLIENTE))
+
+
+def cadastrar_produtos(sessao: Session) -> dict[str, int]:
+    """Devolve o id de cada SKU."""
+    categorias = {slug: Categoria(slug=slug, nome=nome) for slug, nome in CATEGORIAS.items()}
+    sessao.add_all(categorias.values())
+    ids = {}
     for sku, nome, descricao, preco, quantidade, categoria, desenho in PRODUTOS:
-        if sku in existentes:
-            continue
         produto = Produto(
             sku=sku,
             slug=gerar_slug(nome),
@@ -58,6 +112,7 @@ def cadastrar(sessao: Session) -> int:
         )
         sessao.add(produto)
         sessao.flush()
+        ids[sku] = produto.id
         if quantidade:
             movimentar(
                 sessao,
@@ -66,10 +121,70 @@ def cadastrar(sessao: Session) -> int:
                 variacao=quantidade,
                 motivo="Estoque inicial",
             )
-        novos += 1
-    return novos
+    return ids
+
+
+def criar_pedidos(sessao: Session, produtos: dict[str, int]) -> None:
+    """Passa pelas mesmas funções de uma compra de verdade, então o estoque bate."""
+    cliente = criar_usuario(
+        sessao,
+        nome="Empresa Fictícia",
+        email="compras@almox.example",
+        senha=secrets.token_urlsafe(),
+    ).id
+    agora = datetime.now(UTC)
+    # O estoque inicial precisa ser mais antigo que as vendas.
+    sessao.execute(update(MovimentacaoEstoque).values(criado_em=agora - timedelta(days=30)))
+    for dias, situacao, itens in PEDIDOS:
+        pedido = criar_pedido(
+            sessao,
+            usuario_id=cliente,
+            chave=uuid4(),
+            quantidades={produtos[sku]: quantidade for sku, quantidade in itens.items()},
+            endereco=ENDERECO_FICTICIO,
+        )
+        if situacao is StatusPedido.CANCELADO:
+            cancelar_pedido(sessao, usuario_id=cliente, pedido_id=pedido.id)
+        else:
+            iniciar_pagamento(sessao, usuario_id=cliente, pedido_id=pedido.id)
+            sessao.refresh(pedido)
+            assert pedido.pagamento
+            receber_resposta(
+                sessao,
+                usuario_id=cliente,
+                pedido_id=pedido.id,
+                pagamento_id=pedido.pagamento.id,
+                aprovado=True,
+            )
+        etapas = (
+            (StatusPedido.PAGO, StatusPedido.ENVIADO),
+            (StatusPedido.ENVIADO, StatusPedido.ENTREGUE),
+        )
+        for de, para in etapas:
+            if situacao is StatusPedido.ENTREGUE or para is situacao:
+                avancar_pedido(sessao, pedido.id, de={de}, para=para)
+        quando = agora - timedelta(days=dias, hours=1)
+        sessao.execute(update(Pedido).where(Pedido.id == pedido.id).values(criado_em=quando))
+        sessao.execute(
+            update(MovimentacaoEstoque)
+            .where(MovimentacaoEstoque.pedido_id == pedido.id)
+            .values(criado_em=quando)
+        )
+
+
+def restaurar(sessao: Session) -> None:
+    limpar(sessao)
+    criar_pedidos(sessao, cadastrar_produtos(sessao))
+    obter_conta_de_demonstracao(sessao, Papel.ADMIN)
+
+
+def principal() -> str:
+    if not obter_configuracao().modo_demonstracao:
+        return "Modo de demonstração desligado. Nada foi alterado."
+    with Session(obter_engine()) as sessao, sessao.begin():
+        restaurar(sessao)
+    return "Loja de demonstração restaurada."
 
 
 if __name__ == "__main__":
-    with Session(obter_engine()) as sessao, sessao.begin():
-        print(f"Produtos de demonstração cadastrados: {cadastrar(sessao)}")
+    print(principal())

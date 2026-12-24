@@ -1,6 +1,6 @@
 """O que o administrador vê e faz. A permissão é conferida nas rotas."""
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from typing import Any
 
 from sqlalchemy import ColumnElement, func, or_, select, update
@@ -17,6 +17,7 @@ from estoque.modelos import (
     Produto,
     StatusPedido,
 )
+from estoque.servicos.pagamentos import estornar_pagamento
 from estoque.servicos.pedidos import devolver_estoque
 from estoque.texto import gerar_slug
 
@@ -118,16 +119,18 @@ def listar_pedidos(sessao: Session, status: StatusPedido | None) -> Sequence[Ped
     consulta = select(Pedido).order_by(Pedido.id.desc()).limit(100)
     if status:
         consulta = consulta.where(Pedido.status == status)
-    return sessao.scalars(consulta.options(selectinload(Pedido.itens))).all()
+    return sessao.scalars(
+        consulta.options(selectinload(Pedido.itens), selectinload(Pedido.pagamentos))
+    ).all()
 
 
 def avancar_pedido(
-    sessao: Session, pedido_id: int, *, de: StatusPedido, para: StatusPedido
+    sessao: Session, pedido_id: int, *, de: Collection[StatusPedido], para: StatusPedido
 ) -> Pedido:
     """Muda o status só se o pedido ainda estiver na etapa esperada."""
     mudou = sessao.scalar(
         update(Pedido)
-        .where(Pedido.id == pedido_id, Pedido.status == de)
+        .where(Pedido.id == pedido_id, Pedido.status.in_(de))
         .values(status=para)
         .returning(Pedido.id)
     )
@@ -137,5 +140,6 @@ def avancar_pedido(
     if mudou is None:
         raise PedidoNaoPermiteAcao("O pedido não está na etapa certa para essa ação.")
     if para is StatusPedido.CANCELADO:
+        estornar_pagamento(sessao, pedido_id)
         devolver_estoque(sessao, [pedido_id], "Cancelado pela loja")
     return pedido

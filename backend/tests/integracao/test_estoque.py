@@ -3,9 +3,8 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from estoque.demonstracao import PRODUTOS, cadastrar
 from estoque.erros import EstoqueInsuficiente, NaoEncontrado
-from estoque.modelos import MovimentacaoEstoque, Produto, TipoMovimentacao
+from estoque.modelos import MovimentacaoEstoque, TipoMovimentacao
 from estoque.servicos.estoque import movimentar
 
 from .conftest import CriarProduto
@@ -60,9 +59,3 @@ def test_o_banco_recusa_quantidade_negativa_mesmo_sem_passar_pelo_servico(
     with pytest.raises(IntegrityError, match="quantidade_nao_negativa"):
         sessao.flush()
     sessao.rollback()
-
-
-def test_carga_de_demonstracao_nao_duplica(sessao: Session) -> None:
-    assert cadastrar(sessao) == len(PRODUTOS)
-    assert cadastrar(sessao) == 0
-    assert sessao.scalar(select(func.count()).select_from(Produto)) == len(PRODUTOS)

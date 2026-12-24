@@ -116,6 +116,22 @@ def devolver_estoque(sessao: Session, pedidos: Sequence[int], motivo: str) -> No
         )
 
 
+def reservar_de_novo(sessao: Session, pedido_id: int) -> None:
+    """Quem chama precisa ter travado o pedido, já expirado, nesta transação."""
+    itens = sessao.scalars(
+        select(ItemPedido).where(ItemPedido.pedido_id == pedido_id).order_by(ItemPedido.produto_id)
+    )
+    for item in itens.all():
+        movimentar(
+            sessao,
+            produto_id=item.produto_id,
+            pedido_id=pedido_id,
+            tipo=TipoMovimentacao.RESERVA,
+            variacao=-item.quantidade,
+            motivo="Pagamento aprovado depois do prazo",
+        )
+
+
 def liberar_reservas_vencidas(sessao: Session) -> int:
     """Expira pedidos não pagos e devolve o estoque. Faz commit só se houver algo a fazer."""
     vencidos = (
@@ -173,5 +189,5 @@ def listar_pedidos(sessao: Session, usuario_id: int) -> Sequence[Pedido]:
         .where(Pedido.usuario_id == usuario_id)
         .order_by(Pedido.id.desc())
         .limit(100)
-        .options(selectinload(Pedido.itens))
+        .options(selectinload(Pedido.itens), selectinload(Pedido.pagamentos))
     ).all()

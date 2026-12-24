@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, update
 from sqlalchemy.orm import Session
 
-from estoque.modelos import Papel, Pedido, StatusPedido
+from estoque.modelos import Pagamento, Papel, Pedido, StatusPagamento, StatusPedido
 from estoque.rotas.painel import rotas
 from estoque.servicos.contas import abrir_sessao, criar_usuario
 from estoque.servicos.pedidos import criar_pedido
@@ -140,3 +140,20 @@ def test_loja_cancela_e_o_estoque_volta(admin: TestClient, sessao: Session, pedi
 
     assert quantidade_de(sessao, produto_id) == 5
     assert admin.get("/api/painel/pedidos", params={"status": "pago"}).json() == []
+
+
+def test_loja_cancela_pedido_pago_e_estorna(
+    admin: TestClient, sessao: Session, pedido_id: int
+) -> None:
+    pedido = sessao.get_one(Pedido, pedido_id)
+    produto_id = pedido.itens[0].produto_id
+    pedido.status = StatusPedido.PAGO
+    pedido.pagamentos.append(Pagamento(valor_centavos=1, status=StatusPagamento.APROVADO))
+    sessao.commit()
+
+    cancelado = admin.post(f"/api/painel/pedidos/{pedido_id}/cancelar").json()
+
+    assert (cancelado["status"], cancelado["pagamento"]["status"]) == ("cancelado", "estornado")
+    assert cancelado["endereco"]["cidade"] == "São Paulo"
+    assert quantidade_de(sessao, produto_id) == 5
+    assert admin.post(f"/api/painel/pedidos/{pedido_id}/cancelar").status_code == 409

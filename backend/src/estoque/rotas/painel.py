@@ -6,21 +6,25 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 
 from estoque.banco import SessaoBanco
+from estoque.erros import SemPermissao
 from estoque.esquemas import (
+    Endereco,
     Erro,
     EstoqueBaixo,
     MovimentacaoEntrada,
     MovimentacaoSaida,
     PaginaDoPainel,
-    PedidoSaida,
+    PedidoBase,
+    PedidoDoPainel,
     ProdutoAlterado,
     ProdutoDoPainel,
     ProdutoNovo,
     Resumo,
 )
-from estoque.modelos import MovimentacaoEstoque, Pedido, Produto, StatusPedido
+from estoque.modelos import MovimentacaoEstoque, Pedido, Produto, StatusPedido, Usuario
 from estoque.seguranca import exigir_administrador
 from estoque.servicos import painel
+from estoque.servicos.contas import EMAIL_DO_ADMIN_DE_DEMONSTRACAO
 from estoque.servicos.estoque import movimentar
 from estoque.servicos.pedidos import liberar_reservas_vencidas
 
@@ -40,10 +44,30 @@ class Acao(StrEnum):
 
 
 ETAPAS = {
-    Acao.ENVIAR: (StatusPedido.PAGO, StatusPedido.ENVIADO),
-    Acao.ENTREGAR: (StatusPedido.ENVIADO, StatusPedido.ENTREGUE),
-    Acao.CANCELAR: (StatusPedido.AGUARDANDO_PAGAMENTO, StatusPedido.CANCELADO),
+    Acao.ENVIAR: ({StatusPedido.PAGO}, StatusPedido.ENVIADO),
+    Acao.ENTREGAR: ({StatusPedido.ENVIADO}, StatusPedido.ENTREGUE),
+    Acao.CANCELAR: (
+        {StatusPedido.AGUARDANDO_PAGAMENTO, StatusPedido.PAGO},
+        StatusPedido.CANCELADO,
+    ),
 }
+
+
+def visitante_no_painel(
+    usuario: Annotated[Usuario, Depends(exigir_administrador)],
+) -> bool:
+    """No painel de demonstração entra qualquer pessoa da internet."""
+    return usuario.email == EMAIL_DO_ADMIN_DE_DEMONSTRACAO
+
+
+VisitanteNoPainel = Annotated[bool, Depends(visitante_no_painel)]
+
+
+def mostrar_pedido(pedido: Pedido, *, ocultar_endereco: bool) -> PedidoDoPainel:
+    return PedidoDoPainel(
+        **PedidoBase.model_validate(pedido).model_dump(exclude={"segundos_para_pagar"}),
+        endereco=None if ocultar_endereco else Endereco.model_validate(pedido),
+    )
 
 
 @rotas.get("/resumo", summary="Vendas, pedidos a enviar e estoque baixo")
@@ -82,7 +106,9 @@ def listar_produtos(
     status_code=status.HTTP_201_CREATED,
     summary="Cadastra um produto, com estoque zero",
 )
-def criar_produto(dados: ProdutoNovo, sessao: SessaoBanco) -> Produto:
+def criar_produto(dados: ProdutoNovo, sessao: SessaoBanco, visitante: VisitanteNoPainel) -> Produto:
+    if visitante and not dados.imagem_url.startswith("/"):
+        raise SemPermissao("Na demonstração, a imagem não pode vir de outro site.")
     produto = painel.criar_produto(sessao, dados)
     sessao.commit()
     return produto
@@ -127,21 +153,27 @@ def movimentar_estoque(produto_id: int, dados: MovimentacaoEntrada, sessao: Sess
     return painel.obter_produto(sessao, produto_id)
 
 
-@rotas.get("/pedidos", response_model=list[PedidoSaida], summary="Lista os últimos 100 pedidos")
+@rotas.get("/pedidos", summary="Lista os últimos 100 pedidos")
 def listar_pedidos(
-    sessao: SessaoBanco, situacao: Annotated[StatusPedido | None, Query(alias="status")] = None
-) -> Sequence[Pedido]:
+    sessao: SessaoBanco,
+    visitante: VisitanteNoPainel,
+    situacao: Annotated[StatusPedido | None, Query(alias="status")] = None,
+) -> list[PedidoDoPainel]:
     liberar_reservas_vencidas(sessao)
-    return painel.listar_pedidos(sessao, situacao)
+    return [
+        mostrar_pedido(pedido, ocultar_endereco=visitante)
+        for pedido in painel.listar_pedidos(sessao, situacao)
+    ]
 
 
 @rotas.post(
     "/pedidos/{pedido_id}/{acao}",
-    response_model=PedidoSaida,
-    summary="Marca como enviado ou entregue, ou cancela antes do pagamento",
+    summary="Marca como enviado ou entregue, ou cancela antes do envio",
 )
-def avancar_pedido(pedido_id: int, acao: Acao, sessao: SessaoBanco) -> Pedido:
+def avancar_pedido(
+    pedido_id: int, acao: Acao, sessao: SessaoBanco, visitante: VisitanteNoPainel
+) -> PedidoDoPainel:
     de, para = ETAPAS[acao]
     pedido = painel.avancar_pedido(sessao, pedido_id, de=de, para=para)
     sessao.commit()
-    return pedido
+    return mostrar_pedido(pedido, ocultar_endereco=visitante)

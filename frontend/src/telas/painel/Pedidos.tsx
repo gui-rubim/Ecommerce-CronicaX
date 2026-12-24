@@ -34,7 +34,7 @@ export function PedidosDoPainel() {
       {pedidos.data?.length === 0 && <p>Nenhum pedido nesta situação.</p>}
       <ul className="linhas">
         {pedidos.data?.map((pedido) => {
-          const proxima = ACOES[pedido.status];
+          const { endereco } = pedido;
           return (
             <li key={pedido.id}>
               <details>
@@ -50,18 +50,20 @@ export function PedidosDoPainel() {
                   ))}
                 </ul>
                 <address>
-                  {pedido.destinatario}, {pedido.logradouro}, {pedido.numero} {pedido.complemento},{" "}
-                  {pedido.bairro}, {pedido.cidade} - {pedido.uf}, CEP {pedido.cep}
+                  {endereco
+                    ? `${endereco.destinatario}, ${endereco.logradouro}, ${endereco.numero} ${endereco.complemento}, ${endereco.bairro}, ${endereco.cidade} - ${endereco.uf}, CEP ${endereco.cep}`
+                    : "Nome e endereço ficam ocultos na demonstração."}
                 </address>
               </details>
-              {proxima && (
+              {ACOES[pedido.status]?.map(({ acao, nome }) => (
                 <button
+                  key={acao}
                   disabled={avancar.isPending}
-                  onClick={() => avancar.mutate({ id: pedido.id, acao: proxima.acao })}
+                  onClick={() => avancar.mutate({ id: pedido.id, acao })}
                 >
-                  {proxima.nome}
+                  {nome}
                 </button>
-              )}
+              ))}
             </li>
           );
         })}

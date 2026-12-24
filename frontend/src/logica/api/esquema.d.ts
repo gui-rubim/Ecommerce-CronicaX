@@ -93,6 +93,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/demonstracao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Diz se a entrada sem cadastro está ligada */
+        get: operations["mostrar_api_demonstracao_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/demonstracao/entrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Entra sem cadastro, como cliente ou administrador */
+        post: operations["entrar_api_demonstracao_entrar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/painel/pedidos": {
         parameters: {
             query?: never;
@@ -119,7 +153,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Marca como enviado ou entregue, ou cancela antes do pagamento */
+        /** Marca como enviado ou entregue, ou cancela antes do envio */
         post: operations["avancar_pedido_api_painel_pedidos__pedido_id___acao__post"];
         delete?: never;
         options?: never;
@@ -250,6 +284,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pedidos/{pedido_id}/pagamentos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inicia o pagamento do pedido */
+        post: operations["iniciar_api_pedidos__pedido_id__pagamentos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pedidos/{pedido_id}/pagamentos/{pagamento_id}/resposta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Faz o papel do banco: aprova ou recusa
+         * @description Pode chegar repetida ou depois de a reserva vencer. Sem estoque para atender, o valor é estornado.
+         */
+        post: operations["responder_api_pedidos__pedido_id__pagamentos__pagamento_id__resposta_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pedidos/{pedido_id}/vencimento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Faz a reserva vencer agora, sem esperar 30 minutos */
+        post: operations["vencer_api_pedidos__pedido_id__vencimento_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/produtos": {
         parameters: {
             query?: never;
@@ -358,6 +446,11 @@ export interface components {
             nome: string;
             papel: components["schemas"]["Papel"];
         };
+        /** DemonstracaoSaida */
+        DemonstracaoSaida: {
+            /** Ativa */
+            ativa: boolean;
+        };
         /** Endereco */
         Endereco: {
             /** Bairro */
@@ -379,6 +472,10 @@ export interface components {
             numero: string;
             /** Uf */
             uf: string;
+        };
+        /** EntradaNaDemonstracao */
+        EntradaNaDemonstracao: {
+            papel: components["schemas"]["Papel"];
         };
         /** Erro */
         Erro: {
@@ -492,6 +589,14 @@ export interface components {
          * @enum {string}
          */
         Ordem: "novidades" | "menor_preco" | "maior_preco" | "nome";
+        /** PagamentoSaida */
+        PagamentoSaida: {
+            /** Id */
+            id: number;
+            status: components["schemas"]["StatusPagamento"];
+            /** Valor Centavos */
+            valor_centavos: number;
+        };
         /** PaginaDeProdutos */
         PaginaDeProdutos: {
             /** Itens */
@@ -519,6 +624,39 @@ export interface components {
          * @enum {string}
          */
         Papel: "cliente" | "admin";
+        /** PedidoDoPainel */
+        PedidoDoPainel: {
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /** @description Oculto para o administrador de demonstração. */
+            endereco: components["schemas"]["Endereco"] | null;
+            /** Frete Centavos */
+            frete_centavos: number;
+            /** Id */
+            id: number;
+            /** Itens */
+            itens: components["schemas"]["ItemDoPedido"][];
+            /** @description A tentativa mais recente. */
+            pagamento: components["schemas"]["PagamentoSaida"] | null;
+            /**
+             * Reserva Expira Em
+             * Format: date-time
+             */
+            reserva_expira_em: string;
+            /**
+             * Segundos Para Pagar
+             * @description Calculado aqui para não depender do relógio do cliente.
+             */
+            readonly segundos_para_pagar: number;
+            status: components["schemas"]["StatusPedido"];
+            /** Subtotal Centavos */
+            subtotal_centavos: number;
+            /** Total Centavos */
+            total_centavos: number;
+        };
         /** PedidoEntrada */
         PedidoEntrada: {
             /**
@@ -561,6 +699,8 @@ export interface components {
             logradouro: string;
             /** Numero */
             numero: string;
+            /** @description A tentativa mais recente. */
+            pagamento: components["schemas"]["PagamentoSaida"] | null;
             /**
              * Reserva Expira Em
              * Format: date-time
@@ -656,6 +796,15 @@ export interface components {
             /** Slug */
             slug: string;
         };
+        /** RespostaDoBanco */
+        RespostaDoBanco: {
+            resultado: components["schemas"]["Resultado"];
+        };
+        /**
+         * Resultado
+         * @enum {string}
+         */
+        Resultado: "aprovado" | "recusado";
         /** Resumo */
         Resumo: {
             /** Estoque Baixo */
@@ -676,6 +825,11 @@ export interface components {
              */
             status?: "ok";
         };
+        /**
+         * StatusPagamento
+         * @enum {string}
+         */
+        StatusPagamento: "pendente" | "aprovado" | "recusado" | "estornado";
         /**
          * StatusPedido
          * @enum {string}
@@ -919,6 +1073,68 @@ export interface operations {
             };
         };
     };
+    mostrar_api_demonstracao_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemonstracaoSaida"];
+                };
+            };
+        };
+    };
+    entrar_api_demonstracao_entrar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntradaNaDemonstracao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContaSaida"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listar_pedidos_api_painel_pedidos_get: {
         parameters: {
             query?: {
@@ -936,7 +1152,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PedidoSaida"][];
+                    "application/json": components["schemas"]["PedidoDoPainel"][];
                 };
             };
             /** @description Unauthorized */
@@ -1004,7 +1220,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PedidoSaida"];
+                    "application/json": components["schemas"]["PedidoDoPainel"];
                 };
             };
             /** @description Unauthorized */
@@ -1707,6 +1923,185 @@ export interface operations {
         };
     };
     cancelar_api_pedidos__pedido_id__cancelamento_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pedido_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoSaida"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    iniciar_api_pedidos__pedido_id__pagamentos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pedido_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoSaida"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    responder_api_pedidos__pedido_id__pagamentos__pagamento_id__resposta_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pedido_id: number;
+                pagamento_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RespostaDoBanco"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoSaida"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    vencer_api_pedidos__pedido_id__vencimento_post: {
         parameters: {
             query?: never;
             header?: never;

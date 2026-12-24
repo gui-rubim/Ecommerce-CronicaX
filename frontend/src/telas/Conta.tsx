@@ -2,6 +2,7 @@ import type { FormEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 
 import { destinoSeguro, useConta, useCriarConta, useEntrar } from "../logica/conta";
+import { Demonstracao } from "./Demonstracao";
 
 function lerCampos(evento: FormEvent<HTMLFormElement>) {
   evento.preventDefault();
@@ -17,29 +18,32 @@ export function Entrar() {
   if (conta.data) return <Navigate to={destinoSeguro(parametros.get("voltar"))} replace />;
 
   return (
-    <form
-      className="formulario"
-      onSubmit={(evento) => {
-        const campo = lerCampos(evento);
-        entrar.mutate({ email: campo("email"), senha: campo("senha") });
-      }}
-    >
-      <title>Entrar | Almox</title>
-      <h1>Entrar</h1>
-      <label>
-        E-mail
-        <input type="email" name="email" autoComplete="email" required />
-      </label>
-      <label>
-        Senha
-        <input type="password" name="senha" autoComplete="current-password" required />
-      </label>
-      {entrar.error && <p role="alert">{entrar.error.message}</p>}
-      <button disabled={entrar.isPending}>Entrar</button>
-      <p>
-        Não tem conta? <Link to={`/criar-conta?${parametros}`}>Criar conta</Link>
-      </p>
-    </form>
+    <>
+      <form
+        className="formulario"
+        onSubmit={(evento) => {
+          const campo = lerCampos(evento);
+          entrar.mutate({ email: campo("email"), senha: campo("senha") });
+        }}
+      >
+        <title>Entrar | Almox</title>
+        <h1>Entrar</h1>
+        <label>
+          E-mail
+          <input type="email" name="email" autoComplete="email" required />
+        </label>
+        <label>
+          Senha
+          <input type="password" name="senha" autoComplete="current-password" required />
+        </label>
+        {entrar.error && <p role="alert">{entrar.error.message}</p>}
+        <button disabled={entrar.isPending}>Entrar</button>
+        <p>
+          Não tem conta? <Link to={`/criar-conta?${parametros}`}>Criar conta</Link>
+        </p>
+      </form>
+      <Demonstracao destino={destinoSeguro(parametros.get("voltar"))} />
+    </>
   );
 }
 
