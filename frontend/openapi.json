@@ -1,6 +1,169 @@
 {
   "components": {
     "schemas": {
+      "CategoriaSaida": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "slug"
+        ],
+        "title": "CategoriaSaida",
+        "type": "object"
+      },
+      "Erro": {
+        "properties": {
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail",
+          "codigo"
+        ],
+        "title": "Erro",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "ImagemSaida": {
+        "properties": {
+          "texto_alternativo": {
+            "title": "Texto Alternativo",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "texto_alternativo"
+        ],
+        "title": "ImagemSaida",
+        "type": "object"
+      },
+      "Ordem": {
+        "enum": [
+          "novidades",
+          "menor_preco",
+          "maior_preco",
+          "nome"
+        ],
+        "title": "Ordem",
+        "type": "string"
+      },
+      "PaginaDeProdutos": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ProdutoSaida"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "pagina": {
+            "title": "Pagina",
+            "type": "integer"
+          },
+          "paginas": {
+            "title": "Paginas",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itens",
+          "total",
+          "pagina",
+          "paginas"
+        ],
+        "title": "PaginaDeProdutos",
+        "type": "object"
+      },
+      "ProdutoSaida": {
+        "properties": {
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaSaida"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "imagens": {
+            "items": {
+              "$ref": "#/components/schemas/ImagemSaida"
+            },
+            "title": "Imagens",
+            "type": "array"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "preco_centavos": {
+            "title": "Preco Centavos",
+            "type": "integer"
+          },
+          "quantidade": {
+            "title": "Quantidade",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "slug",
+          "nome",
+          "descricao",
+          "preco_centavos",
+          "quantidade",
+          "categoria",
+          "imagens"
+        ],
+        "title": "ProdutoSaida",
+        "type": "object"
+      },
       "Saude": {
         "properties": {
           "status": {
@@ -12,6 +175,46 @@
         },
         "title": "Saude",
         "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
       }
     }
   },
@@ -22,6 +225,183 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/categorias": {
+      "get": {
+        "operationId": "listar_categorias_api_categorias_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaSaida"
+                  },
+                  "title": "Response Listar Categorias Api Categorias Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lista as categorias",
+        "tags": [
+          "catálogo"
+        ]
+      }
+    },
+    "/api/produtos": {
+      "get": {
+        "operationId": "listar_produtos_api_produtos_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Busca"
+            }
+          },
+          {
+            "in": "query",
+            "name": "categoria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Categoria"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ordem",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Ordem",
+              "default": "novidades"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Pagina",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "por_pagina",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 48,
+              "minimum": 1,
+              "title": "Por Pagina",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDeProdutos"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Busca produtos à venda",
+        "tags": [
+          "catálogo"
+        ]
+      }
+    },
+    "/api/produtos/{slug}": {
+      "get": {
+        "operationId": "obter_produto_api_produtos__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoSaida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mostra um produto",
+        "tags": [
+          "catálogo"
+        ]
+      }
+    },
     "/api/saude": {
       "get": {
         "operationId": "verificar_saude_api_saude_get",

@@ -1,0 +1,79 @@
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router";
+
+import { api, extrair, type Esquemas } from "./api/cliente";
+
+export type Produto = Esquemas["ProdutoSaida"];
+export type Ordem = Esquemas["Ordem"];
+
+export const ORDENS: Record<Ordem, string> = {
+  novidades: "Novidades",
+  menor_preco: "Menor preço",
+  maior_preco: "Maior preço",
+  nome: "Nome",
+};
+
+export type Filtros = {
+  busca?: string;
+  categoria?: string;
+  ordem?: Ordem;
+  pagina?: number;
+  por_pagina?: number;
+};
+
+export function useCategorias() {
+  return useQuery({
+    queryKey: ["categorias"],
+    queryFn: () => extrair(api.GET("/api/categorias")),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useProdutos(filtros: Filtros) {
+  return useQuery({
+    queryKey: ["produtos", filtros],
+    queryFn: () => extrair(api.GET("/api/produtos", { params: { query: filtros } })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useProduto(slug: string) {
+  return useQuery({
+    queryKey: ["produto", slug],
+    queryFn: () => extrair(api.GET("/api/produtos/{slug}", { params: { path: { slug } } })),
+    // Mantém o estoque da página perto do real.
+    refetchInterval: 15_000,
+  });
+}
+
+/** Filtros do catálogo guardados no endereço, para dar para compartilhar e voltar. */
+export function useFiltrosDoCatalogo() {
+  const [parametros, definirParametros] = useSearchParams();
+  const ordem = parametros.get("ordem");
+  const pagina = Number(parametros.get("pagina"));
+
+  const filtros: Filtros = {
+    busca: parametros.get("busca") || undefined,
+    categoria: parametros.get("categoria") || undefined,
+    ordem: ordem && ordem in ORDENS ? (ordem as Ordem) : "novidades",
+    pagina: Number.isInteger(pagina) && pagina > 0 ? pagina : 1,
+  };
+
+  function mudar(novos: Filtros) {
+    // Mudar qualquer filtro volta para a primeira página.
+    const juntos = { ...filtros, pagina: 1, ...novos };
+    const limpos = Object.entries(juntos).filter(
+      ([nome, valor]) => valor && !(nome === "pagina" && valor === 1) && valor !== "novidades",
+    );
+    definirParametros(limpos.map(([nome, valor]): [string, string] => [nome, String(valor)]));
+  }
+
+  return { filtros, mudar };
+}
+
+export function descreverEstoque(quantidade: number): string {
+  if (quantidade === 0) return "Esgotado";
+  if (quantidade === 1) return "Última unidade";
+  if (quantidade <= 10) return `Só ${quantidade} em estoque`;
+  return "Em estoque";
+}

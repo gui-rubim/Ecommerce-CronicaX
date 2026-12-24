@@ -1,19 +1,27 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 
+import { consultas } from "./logica/consultas";
+import { Catalogo } from "./telas/Catalogo";
+import { Estrutura } from "./telas/Estrutura";
 import { Inicio } from "./telas/Inicio";
+import { NaoEncontrada } from "./telas/NaoEncontrada";
+import { Produto } from "./telas/Produto";
 import "./telas/estilo.css";
-
-const consultas = new QueryClient();
 
 createRoot(document.getElementById("raiz")!).render(
   <StrictMode>
     <QueryClientProvider client={consultas}>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Inicio />} />
+          <Route element={<Estrutura />}>
+            <Route path="/" element={<Inicio />} />
+            <Route path="/produtos" element={<Catalogo />} />
+            <Route path="/produtos/:slug" element={<Produto />} />
+            <Route path="*" element={<NaoEncontrada />} />
+          </Route>
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>

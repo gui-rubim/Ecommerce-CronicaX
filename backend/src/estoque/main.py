@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
-from estoque.rotas import saude
+from estoque.erros import ErroDeNegocio, responder_erro_de_negocio
+from estoque.rotas import catalogo, saude
 
 app = FastAPI(
     title="Almox",
@@ -10,4 +11,6 @@ app = FastAPI(
     redoc_url=None,
     openapi_url="/api/openapi.json",
 )
-app.include_router(saude.rotas, prefix="/api")
+app.add_exception_handler(ErroDeNegocio, responder_erro_de_negocio)
+for modulo in (saude, catalogo):
+    app.include_router(modulo.rotas, prefix="/api")

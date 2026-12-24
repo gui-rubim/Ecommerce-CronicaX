@@ -1,14 +1,77 @@
 :root {
   font-family: system-ui, sans-serif;
   line-height: 1.5;
+  color: #1c232b;
 }
 
 body {
   margin: 0;
 }
 
-main {
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: #0b57a4;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+}
+
+main,
+.topo,
+footer {
   max-width: 70rem;
   margin: 0 auto;
   padding: 1rem;
+}
+
+.topo,
+.filtros,
+.filtros form,
+.paginas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+}
+
+.marca {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.filtros label {
+  display: grid;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cartao,
+.cartao a {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+
+.produto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 2rem;
+}
+
+.preco {
+  font-size: 1.5rem;
 }

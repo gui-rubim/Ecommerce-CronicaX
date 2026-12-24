@@ -1,17 +1,23 @@
-import { NOME_DA_LOJA } from "../logica/loja";
-import { useSaude } from "../logica/saude";
+import { Link } from "react-router";
+
+import { useProdutos } from "../logica/catalogo";
+import { Aviso } from "./Aviso";
+import { ListaDeProdutos } from "./ListaDeProdutos";
 
 export function Inicio() {
-  const saude = useSaude();
+  const destaques = useProdutos({ por_pagina: 4 });
 
   return (
-    <main>
-      <h1>{NOME_DA_LOJA}</h1>
-      <p role="status">
-        {saude.isPending && "Conectando à loja..."}
-        {saude.isError && saude.error.message}
-        {saude.isSuccess && "API e banco de dados funcionando."}
+    <>
+      <title>Almox</title>
+      <h1>Equipamentos para a sua empresa</h1>
+      <p>Notebooks, celulares, monitores e áudio, com estoque de verdade.</p>
+      <p>
+        <Link to="/produtos">Ver todos os produtos</Link>
       </p>
-    </main>
+      <h2>Destaques</h2>
+      <Aviso consulta={destaques} />
+      {destaques.data && <ListaDeProdutos produtos={destaques.data.itens} />}
+    </>
   );
 }
