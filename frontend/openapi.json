@@ -1,0 +1,50 @@
+{
+  "components": {
+    "schemas": {
+      "Saude": {
+        "properties": {
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "Saude",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Loja de equipamentos para empresas que não vende o que não tem.",
+    "title": "Almox",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/saude": {
+      "get": {
+        "operationId": "verificar_saude_api_saude_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saude"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "description": "Banco de dados indisponível"
+          }
+        },
+        "summary": "Verifica a API e o banco",
+        "tags": [
+          "saúde"
+        ]
+      }
+    }
+  }
+}
