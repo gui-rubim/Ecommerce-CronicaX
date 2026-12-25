@@ -28,6 +28,14 @@ test("a abertura sai mesmo se as fontes não chegarem", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
+test("a logo da abertura aparece antes dos estilos e do código", async ({ page }) => {
+  await page.route(/assets\/.*\.(css|js)$/, () => {});
+  await page.goto("/", { waitUntil: "commit" });
+  await expect
+    .poll(() => page.evaluate(() => performance.getEntriesByName("first-contentful-paint").length))
+    .toBe(1);
+});
+
 test("fontes são pedidas uma vez só e ficam guardadas", async ({ page }) => {
   const pedidas: string[] = [];
   page.on("response", async (resposta) => {
