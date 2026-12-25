@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -114,3 +115,13 @@ def test_restaurar_desfaz_a_bagunca_e_preserva_administradores(
     assert situacoes == ["pago", "pago", "enviado", "cancelado", "entregue", "entregue"]
     dona = {"email": "dona@example.com", "senha": "senha-da-dona"}
     assert cliente.post("/api/conta/entrar", json=dona).status_code == 200
+
+
+def test_todo_produto_tem_foto() -> None:
+    pasta = Path(__file__).parents[3] / "frontend/public/produtos"
+
+    faltando = [
+        sku for sku, *_ in demonstracao.PRODUTOS if not (pasta / f"{sku.lower()}.webp").is_file()
+    ]
+
+    assert faltando == []

@@ -2,7 +2,7 @@
 
 Loja online com controle de estoque que não vende o que não tem.
 
-É um projeto de demonstração: os produtos são fictícios e o pagamento é simulado.
+É um projeto de demonstração: os produtos e o estoque são fictícios, as fotos são ilustrativas e o pagamento é simulado.
 
 ## O problema
 

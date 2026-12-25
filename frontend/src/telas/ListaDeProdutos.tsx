@@ -9,7 +9,7 @@ export function ListaDeProdutos({ produtos }: { produtos: Produto[] }) {
       {produtos.map((produto) => (
         <li key={produto.id} className="cartao">
           <Link to={`/produtos/${produto.slug}`}>
-            <img src={produto.imagens[0]?.url} alt="" width={400} height={300} loading="lazy" />
+            <img src={produto.imagens[0]?.url} alt="" width={400} height={400} loading="lazy" />
             <strong>{produto.nome}</strong>
           </Link>
           <span>{formatarPreco(produto.preco_centavos)}</span>

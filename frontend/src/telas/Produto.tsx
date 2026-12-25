@@ -22,8 +22,8 @@ export function Produto() {
             key={imagem.url}
             src={imagem.url}
             alt={imagem.texto_alternativo}
-            width={400}
-            height={300}
+            width={600}
+            height={600}
           />
         ))}
       </div>
