@@ -2,7 +2,8 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router";
 
 import { useItensDoCarrinho } from "../logica/carrinho";
 import { useConta, useSair } from "../logica/conta";
-import { NOME_DA_LOJA, useLojaAcordando } from "../logica/loja";
+import { useLojaAcordando } from "../logica/loja";
+import { Logo } from "./Logo";
 
 export function Estrutura() {
   const conta = useConta();
@@ -15,7 +16,7 @@ export function Estrutura() {
     <>
       <header className="topo">
         <Link to="/" className="marca">
-          {NOME_DA_LOJA}
+          <Logo />
         </Link>
         <nav aria-label="Principal">
           <NavLink to="/produtos">Produtos</NavLink>
@@ -50,7 +51,7 @@ export function Estrutura() {
         <Outlet />
       </main>
       <footer>
-        <span className="marca">{NOME_DA_LOJA}</span>
+        <Logo />
         <p>Loja de demonstração. Nenhuma venda é real. Use dados fictícios.</p>
       </footer>
     </>

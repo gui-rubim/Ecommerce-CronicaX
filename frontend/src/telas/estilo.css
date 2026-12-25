@@ -300,12 +300,27 @@ label {
   text-underline-offset: 5px;
 }
 
-.marca {
-  font-family: var(--titulo);
-  font-size: 22px;
-  font-weight: 900;
-  font-stretch: 150%;
-  letter-spacing: -0.02em;
+.logo {
+  display: block;
+  height: 36px;
+  fill: currentColor;
+}
+
+.logo .folha {
+  fill: var(--vinho);
+}
+
+.logo .laranja {
+  fill: var(--laranja);
+}
+
+.logo .encontro {
+  fill: var(--cereja);
+}
+
+/* No fundo escuro, a folha vinho sumiria. */
+footer .logo .folha {
+  fill: var(--pele);
 }
 
 .espaco {
@@ -327,9 +342,9 @@ footer {
   padding: 40px var(--lado);
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px 32px;
+  gap: 16px 32px;
   background: var(--noite);
   color: var(--pele);
 }
@@ -1158,8 +1173,8 @@ td a {
     gap: 10px 18px;
   }
 
-  .marca {
-    font-size: 19px;
+  .logo {
+    height: 32px;
   }
 
   .mosaico {
