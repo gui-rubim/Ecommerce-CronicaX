@@ -73,6 +73,7 @@ api/
   app/Servicos/            regras de estoque, pedido e pagamento
   database/migrations/     histórico do banco
   tests/
+docs/                      documentação
 publicacao/                envio para a hospedagem
 frontend/
   src/logica/              dados e regras, sem visual
@@ -80,17 +81,15 @@ frontend/
   e2e/                     testes no navegador
 ```
 
-O site e a API ficam no mesmo Apache, na mesma estrutura de pastas da hospedagem.
+O site e a API ficam no mesmo endereço. A cada envio para a `main`, o GitHub Actions testa tudo e publica a loja.
 
-## Publicação
+## Documentação
 
-A loja fica em uma hospedagem gratuita, sem terminal e com FTP lento (quase 2 segundos por arquivo). O [`publicar.mjs`](publicacao/publicar.mjs) resolve isso:
-
-1. envia um pacote único para uma pasta trancada e o extrai no servidor;
-2. atualiza o banco e só então troca a versão antiga pela nova;
-3. abre o site publicado e confere página, API, catálogo e arquivos protegidos.
-
-Se algo falhar antes da troca, a versão antiga continua no ar.
+- [Arquitetura](docs/arquitetura.md): as partes, o banco e o caminho de uma compra
+- [Estoque e pagamento](docs/estoque-e-pagamento.md): como a última unidade é vendida uma vez só, e os testes que provam
+- [Decisões](docs/decisoes.md): o que foi escolhido, por quê e o que ficou de fora
+- [Rodar e publicar](docs/rodar-e-publicar.md): configuração, testes e publicação
+- [API](https://cronicax.unaux.com/api/docs): todos os endereços
 
 ## Testes
 
