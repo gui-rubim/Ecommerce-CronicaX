@@ -1041,7 +1041,7 @@
     }
   },
   "info": {
-    "description": "Loja com controle de estoque que não vende o que não tem.",
+    "description": "E-commerce full stack com React e Laravel, com controle de estoque em tempo real.",
     "title": "CrônicaX",
     "version": "1.0.0"
   },

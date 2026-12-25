@@ -1,6 +1,6 @@
 # CrônicaX
 
-Loja online com controle de estoque que não vende o que não tem.
+E-commerce full stack com React e Laravel, com controle de estoque em tempo real.
 
 **No ar: [cronicax.unaux.com](https://cronicax.unaux.com)**. Entre com um clique, como cliente ou como administrador.
 
