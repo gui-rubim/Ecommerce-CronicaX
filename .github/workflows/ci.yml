@@ -58,3 +58,27 @@ jobs:
         working-directory: frontend
       - if: failure()
         run: docker compose logs
+
+  publicar:
+    if: github.event_name == 'push'
+    needs: [api, site, navegador]
+    runs-on: ubuntu-latest
+    concurrency: publicar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Monta a mesma imagem que passou nos testes e tira o site de dentro
+        run: |
+          docker compose build loja
+          docker create --name pacote cronicax-loja
+          docker cp pacote:/var/www/html ./pacote
+      - run: node publicacao/publicar.mjs pacote
+        env:
+          HOSPEDAGEM_USUARIO: ${{ secrets.HOSPEDAGEM_USUARIO }}
+          HOSPEDAGEM_SENHA: ${{ secrets.HOSPEDAGEM_SENHA }}

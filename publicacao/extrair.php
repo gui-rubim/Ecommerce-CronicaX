@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Contracts\Console\Kernel;
+
 /**
  * Roda na hospedagem, que não tem terminal. O publicar.mjs envia este arquivo junto com o pacote,
  * chama cada passo e no fim ele apaga a própria pasta.
@@ -65,7 +67,7 @@ switch ($_POST['passo'] ?? '') {
     case 'migrar':
         require "{$novo}/sistema/vendor/autoload.php";
         $app = require "{$novo}/sistema/bootstrap/app.php";
-        $terminal = $app->make(Illuminate\Contracts\Console\Kernel::class);
+        $terminal = $app->make(Kernel::class);
         $codigo = $terminal->call('migrate', ['--force' => true]);
         responder(['codigo' => $codigo, 'saida' => $terminal->output()]);
 
