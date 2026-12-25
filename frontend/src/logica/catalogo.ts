@@ -71,6 +71,14 @@ export function useFiltrosDoCatalogo() {
   return { filtros, mudar };
 }
 
+/** Os que têm menos unidades, sem contar os esgotados. */
+export function quaseAcabando(produtos: Produto[], limite = 15): Produto[] {
+  return produtos
+    .filter(({ quantidade }) => quantidade > 0 && quantidade <= limite)
+    .sort((a, b) => a.quantidade - b.quantidade)
+    .slice(0, 3);
+}
+
 export function descreverEstoque(quantidade: number): string {
   if (quantidade === 0) return "Esgotado";
   if (quantidade === 1) return "Última unidade";

@@ -123,7 +123,10 @@ function Estoque({ produto }: { produto: ProdutoDoPainel }) {
                 <td>{new Date(linha.criado_em).toLocaleString("pt-BR")}</td>
                 <td>{NOMES_DAS_MOVIMENTACOES[linha.tipo]}</td>
                 <td>{linha.variacao > 0 ? `+${linha.variacao}` : linha.variacao}</td>
-                <td>{linha.pedido_id ? `Pedido ${linha.pedido_id}. ` : ""}{linha.motivo}</td>
+                <td>
+                  {linha.pedido_id ? `Pedido ${linha.pedido_id}. ` : ""}
+                  {linha.motivo}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -146,7 +149,7 @@ export function ProdutoNoPainel() {
       </p>
       <h1>{produto.nome}</h1>
       <p>Código: {produto.sku}</p>
-      <div className="produto">
+      <div className="metades">
         <Edicao produto={produto} />
         <Estoque produto={produto} />
       </div>

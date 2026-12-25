@@ -10,5 +10,9 @@ export function Aviso({ consulta }: { consulta: Consulta }) {
       </div>
     );
   }
-  return consulta.isPending ? <p role="status">Carregando...</p> : null;
+  return consulta.isPending ? (
+    <p role="status" className="carregando">
+      Carregando...
+    </p>
+  ) : null;
 }

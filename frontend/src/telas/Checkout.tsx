@@ -3,10 +3,11 @@ import { Link, useNavigate } from "react-router";
 
 import { useCarrinhoCalculado, useItensDoCarrinho } from "../logica/carrinho";
 import { ENDERECO_FICTICIO } from "../logica/demonstracao";
-import { formatarPreco } from "../logica/dinheiro";
 import { buscarCep, soDigitos, UFS } from "../logica/endereco";
 import { useCriarPedido } from "../logica/pedidos";
 import { Aviso } from "./Aviso";
+import { Totais } from "./Totais";
+import { Vazio } from "./Vazio";
 
 export function Checkout() {
   const itens = useItensDoCarrinho();
@@ -35,19 +36,21 @@ export function Checkout() {
 
   if (itens.length === 0 && !criar.isSuccess) {
     return (
-      <>
-        <h1>Finalizar pedido</h1>
-        <p>Seu carrinho está vazio.</p>
-        <Link to="/produtos">Ver produtos</Link>
-      </>
+      <Vazio
+        titulo="Finalizar pedido"
+        texto="Seu carrinho está vazio."
+        foto="au-jblgo"
+        tom="audio"
+      />
     );
   }
   if (!calculado.data) return <Aviso consulta={calculado} />;
+  const { linhas, subtotal_centavos, frete_centavos, total_centavos } = calculado.data;
 
   return (
     <form
       ref={formulario}
-      className="formulario"
+      className="duas"
       onSubmit={(evento) => {
         evento.preventDefault();
         const campos = new FormData(evento.currentTarget);
@@ -69,69 +72,80 @@ export function Checkout() {
     >
       <title>Finalizar pedido | Almox</title>
       <h1>Finalizar pedido</h1>
-      <p>Esta loja é uma demonstração. Não use dados reais.</p>
-      <button type="button" onClick={() => preencher(ENDERECO_FICTICIO)}>
-        Preencher com endereço fictício
-      </button>
-      <label>
-        Destinatário
-        <input name="destinatario" autoComplete="name" minLength={2} maxLength={120} required />
-      </label>
-      <label>
-        CEP
-        <input
-          name="cep"
-          inputMode="numeric"
-          autoComplete="postal-code"
-          pattern="\d{5}-?\d{3}"
-          title="8 números"
-          required
-          onBlur={(evento) => void preencherPeloCep(evento.target.value)}
-        />
-      </label>
-      <p role="status">{avisoDoCep}</p>
-      <label>
-        Rua
-        <input name="logradouro" autoComplete="address-line1" maxLength={160} required />
-      </label>
-      <label>
-        Número
-        <input name="numero" maxLength={20} required />
-      </label>
-      <label>
-        Complemento (opcional)
-        <input name="complemento" autoComplete="address-line2" maxLength={80} />
-      </label>
-      <label>
-        Bairro
-        <input name="bairro" maxLength={80} required />
-      </label>
-      <label>
-        Cidade
-        <input name="cidade" autoComplete="address-level2" maxLength={80} required />
-      </label>
-      <label>
-        Estado
-        <select name="uf" autoComplete="address-level1" required defaultValue="">
-          <option value="" disabled>
-            Escolha
-          </option>
-          {UFS.map((uf) => (
-            <option key={uf}>{uf}</option>
-          ))}
-        </select>
-      </label>
-      <p>
-        Total: <strong>{formatarPreco(calculado.data.total_centavos)}</strong>
-      </p>
-      {criar.error && (
-        <p role="alert">
-          {criar.error.message} <Link to="/carrinho">Rever o carrinho</Link>
+      <div className="formulario entrega">
+        <p>Esta loja é uma demonstração. Não use dados reais.</p>
+        <button type="button" className="contorno" onClick={() => preencher(ENDERECO_FICTICIO)}>
+          Preencher com endereço fictício
+        </button>
+        <label>
+          Destinatário
+          <input name="destinatario" autoComplete="name" minLength={2} maxLength={120} required />
+        </label>
+        <label>
+          CEP
+          <input
+            name="cep"
+            inputMode="numeric"
+            autoComplete="postal-code"
+            pattern="\d{5}-?\d{3}"
+            title="8 números"
+            required
+            onBlur={(evento) => void preencherPeloCep(evento.target.value)}
+          />
+        </label>
+        <p role="status" className="cep">
+          {avisoDoCep}
         </p>
-      )}
-      <button disabled={criar.isPending || criar.isSuccess}>
-        {criar.isPending ? "Reservando..." : "Reservar e ir para o pagamento"}
-      </button>
+        <label>
+          Rua
+          <input name="logradouro" autoComplete="address-line1" maxLength={160} required />
+        </label>
+        <label>
+          Número
+          <input name="numero" maxLength={20} required />
+        </label>
+        <label>
+          Complemento (opcional)
+          <input name="complemento" autoComplete="address-line2" maxLength={80} />
+        </label>
+        <label>
+          Bairro
+          <input name="bairro" maxLength={80} required />
+        </label>
+        <label>
+          Cidade
+          <input name="cidade" autoComplete="address-level2" maxLength={80} required />
+        </label>
+        <label>
+          Estado
+          <select name="uf" autoComplete="address-level1" required defaultValue="">
+            <option value="" disabled>
+              Escolha
+            </option>
+            {UFS.map((uf) => (
+              <option key={uf}>{uf}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <section className="quadro tom tom-monitores" aria-label="Resumo do pedido">
+        <ul>
+          {linhas.map((linha) => (
+            <li key={linha.produto_id}>
+              {linha.quantidade} x {linha.nome}
+            </li>
+          ))}
+        </ul>
+        <Totais subtotal={subtotal_centavos} frete={frete_centavos} total={total_centavos} />
+        {criar.error && (
+          <p role="alert">
+            {criar.error.message} <Link to="/carrinho">Rever o carrinho</Link>
+          </p>
+        )}
+        <button disabled={criar.isPending || criar.isSuccess}>
+          {criar.isPending ? "Reservando..." : "Reservar e ir para o pagamento"}
+        </button>
+      </section>
     </form>
   );
 }

@@ -14,22 +14,17 @@ export function Produto() {
   if (!produto) return <Aviso consulta={consulta} />;
 
   return (
-    <article className="produto">
+    <article className="produto largo">
       <title>{`${produto.nome} | Almox`}</title>
-      <div>
+      <div className={`tom tom-${produto.categoria.slug}`}>
         {produto.imagens.map((imagem) => (
-          <img
-            key={imagem.url}
-            src={imagem.url}
-            alt={imagem.texto_alternativo}
-            width={600}
-            height={600}
-          />
+          <img key={imagem.url} src={imagem.url} alt={imagem.texto_alternativo} />
         ))}
       </div>
       <div>
         <Link to={`/produtos?categoria=${produto.categoria.slug}`}>{produto.categoria.nome}</Link>
         <h1>{produto.nome}</h1>
+        <p>{produto.descricao}</p>
         <p className="preco">{formatarPreco(produto.preco_centavos)}</p>
         <p role="status">{descreverEstoque(produto.quantidade)}</p>
         <button
@@ -41,7 +36,6 @@ export function Produto() {
         >
           Adicionar ao carrinho
         </button>
-        <p>{produto.descricao}</p>
         <small>Código: {produto.sku}</small>
       </div>
     </article>

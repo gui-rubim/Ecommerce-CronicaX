@@ -1,3 +1,6 @@
+import { useEffect, useRef } from "react";
+import { useLocation } from "react-router";
+
 import {
   ORDENS,
   useCategorias,
@@ -7,17 +10,39 @@ import {
 } from "../logica/catalogo";
 import { Aviso } from "./Aviso";
 import { ListaDeProdutos } from "./ListaDeProdutos";
+import { Paginas } from "./Paginas";
 
 export function Catalogo() {
   const { filtros, mudar } = useFiltrosDoCatalogo();
   const categorias = useCategorias();
   const produtos = useProdutos(filtros);
-  const pagina = filtros.pagina ?? 1;
+  const { state, key } = useLocation();
+  const busca = useRef<HTMLInputElement>(null);
+  const escolhida = categorias.data?.find(({ slug }) => slug === filtros.categoria);
+
+  // O "Buscar" do topo traz para cá com o campo já pronto para digitar.
+  useEffect(() => {
+    if (state?.buscar) busca.current?.focus();
+  }, [state, key]);
 
   return (
     <>
-      <title>Produtos | Almox</title>
-      <h1>Produtos</h1>
+      <title>{`${escolhida?.nome ?? "Produtos"} | Almox`}</title>
+      <div className={`faixa largo tom tom-${filtros.categoria ?? "tudo"}`}>
+        <h1>{escolhida?.nome ?? "Produtos"}</h1>
+      </div>
+      <div className="categorias largo" role="group" aria-label="Categorias">
+        {[{ slug: "", nome: "Tudo" }, ...(categorias.data ?? [])].map(({ slug, nome }) => (
+          <button
+            key={slug}
+            className={`tom tom-${slug || "tudo"}`}
+            aria-pressed={slug === (filtros.categoria ?? "")}
+            onClick={() => mudar({ categoria: slug })}
+          >
+            {nome}
+          </button>
+        ))}
+      </div>
       <div className="filtros">
         <form
           role="search"
@@ -30,24 +55,16 @@ export function Catalogo() {
         >
           <label>
             Buscar
-            <input type="search" name="busca" maxLength={80} defaultValue={filtros.busca} />
+            <input
+              ref={busca}
+              type="search"
+              name="busca"
+              maxLength={80}
+              defaultValue={filtros.busca}
+            />
           </label>
           <button>Buscar</button>
         </form>
-        <label>
-          Categoria
-          <select
-            value={filtros.categoria ?? ""}
-            onChange={(evento) => mudar({ categoria: evento.target.value })}
-          >
-            <option value="">Todas</option>
-            {categorias.data?.map((categoria) => (
-              <option key={categoria.slug} value={categoria.slug}>
-                {categoria.nome}
-              </option>
-            ))}
-          </select>
-        </label>
         <label>
           Ordenar por
           <select
@@ -61,33 +78,24 @@ export function Catalogo() {
             ))}
           </select>
         </label>
+        {produtos.data && (
+          <p role="status">
+            {produtos.data.total === 0
+              ? "Nenhum produto encontrado. Tente outra busca ou categoria."
+              : `${produtos.data.total} ${produtos.data.total === 1 ? "produto" : "produtos"}`}
+          </p>
+        )}
       </div>
 
       <Aviso consulta={produtos} />
       {produtos.data && (
         <>
-          <p role="status">
-            {produtos.data.total === 0
-              ? "Nenhum produto encontrado. Tente outra busca ou categoria."
-              : `${produtos.data.total} produto(s)`}
-          </p>
           <ListaDeProdutos produtos={produtos.data.itens} />
-          {produtos.data.paginas > 1 && (
-            <nav aria-label="Páginas" className="paginas">
-              <button disabled={pagina <= 1} onClick={() => mudar({ pagina: pagina - 1 })}>
-                Anterior
-              </button>
-              <span>
-                Página {pagina} de {produtos.data.paginas}
-              </span>
-              <button
-                disabled={pagina >= produtos.data.paginas}
-                onClick={() => mudar({ pagina: pagina + 1 })}
-              >
-                Próxima
-              </button>
-            </nav>
-          )}
+          <Paginas
+            pagina={filtros.pagina ?? 1}
+            paginas={produtos.data.paginas}
+            mudar={(pagina) => mudar({ pagina })}
+          />
         </>
       )}
     </>

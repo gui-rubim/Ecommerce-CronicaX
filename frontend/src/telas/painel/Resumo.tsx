@@ -14,21 +14,27 @@ export function Resumo() {
       <Aviso consulta={resumo} />
       {dados && (
         <>
-          <dl className="totais">
-            <dt>Vendas</dt>
-            <dd>{formatarPreco(dados.vendas_centavos)}</dd>
-            <dt>Pedidos a enviar</dt>
-            <dd>{dados.pedidos_a_enviar}</dd>
-            <dt>Aguardando pagamento</dt>
-            <dd>{dados.pedidos_aguardando_pagamento}</dd>
+          <dl className="numeros largo">
+            <div className="tom tom-notebooks">
+              <dt>Vendas</dt>
+              <dd>{formatarPreco(dados.vendas_centavos)}</dd>
+            </div>
+            <div className="tom tom-monitores">
+              <dt>Pedidos a enviar</dt>
+              <dd>{dados.pedidos_a_enviar}</dd>
+            </div>
+            <div className="tom tom-audio">
+              <dt>Aguardando pagamento</dt>
+              <dd>{dados.pedidos_aguardando_pagamento}</dd>
+            </div>
           </dl>
           <h2>Estoque baixo</h2>
           {dados.estoque_baixo.length === 0 && <p>Nenhum produto com estoque baixo.</p>}
-          <ul>
+          <ul className="linhas">
             {dados.estoque_baixo.map((produto) => (
               <li key={produto.id}>
-                <Link to={`/painel/produtos/${produto.id}`}>{produto.nome}</Link>:{" "}
-                {produto.quantidade}
+                <Link to={`/painel/produtos/${produto.id}`}>{produto.nome}</Link>
+                <strong>{produto.quantidade}</strong>
               </li>
             ))}
           </ul>

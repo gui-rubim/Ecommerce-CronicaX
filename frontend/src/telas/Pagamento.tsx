@@ -15,7 +15,11 @@ export function Pagamento({ pedido }: { pedido: Pedido }) {
 
   return (
     <>
-      {recado && <p role="status">{recado}</p>}
+      {recado && (
+        <p role="status" className="recado">
+          {recado}
+        </p>
+      )}
       {etapa === "iniciar" && (
         <>
           {iniciar.error && <p role="alert">{iniciar.error.message}</p>}
@@ -40,7 +44,7 @@ function Banco({ pedido, pagamentoId, atrasado }: PropsDoBanco) {
   const erro = responder.error ?? vencer.error;
 
   return (
-    <section className="demonstracao" aria-labelledby="titulo-banco">
+    <section className="quadro tom tom-audio" aria-labelledby="titulo-banco">
       <h2 id="titulo-banco">Banco simulado</h2>
       <p>
         {atrasado
@@ -51,11 +55,15 @@ function Banco({ pedido, pagamentoId, atrasado }: PropsDoBanco) {
         <button disabled={ocupado} onClick={() => responder.mutate("aprovado")}>
           {atrasado ? "Aprovar com atraso" : "Aprovar"}
         </button>
-        <button disabled={ocupado} onClick={() => responder.mutate("recusado")}>
+        <button
+          className="contorno"
+          disabled={ocupado}
+          onClick={() => responder.mutate("recusado")}
+        >
           Recusar
         </button>
         {!atrasado && (
-          <button disabled={ocupado} onClick={() => vencer.mutate()}>
+          <button className="contorno" disabled={ocupado} onClick={() => vencer.mutate()}>
             Deixar a reserva vencer
           </button>
         )}

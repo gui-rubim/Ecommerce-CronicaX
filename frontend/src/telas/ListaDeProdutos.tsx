@@ -5,15 +5,19 @@ import { formatarPreco } from "../logica/dinheiro";
 
 export function ListaDeProdutos({ produtos }: { produtos: Produto[] }) {
   return (
-    <ul className="grade">
+    <ul className="vitrine largo">
       {produtos.map((produto) => (
-        <li key={produto.id} className="cartao">
-          <Link to={`/produtos/${produto.slug}`}>
-            <img src={produto.imagens[0]?.url} alt="" width={400} height={400} loading="lazy" />
-            <strong>{produto.nome}</strong>
+        <li
+          key={produto.id}
+          className={`tom tom-${produto.categoria.slug}`}
+          data-esgotado={produto.quantidade === 0 || undefined}
+        >
+          <img src={produto.imagens[0]?.url} alt="" loading="lazy" />
+          <Link className="cobre" to={`/produtos/${produto.slug}`}>
+            {produto.nome}
           </Link>
           <span>{formatarPreco(produto.preco_centavos)}</span>
-          <small>{descreverEstoque(produto.quantidade)}</small>
+          <span>{descreverEstoque(produto.quantidade)}</span>
         </li>
       ))}
     </ul>

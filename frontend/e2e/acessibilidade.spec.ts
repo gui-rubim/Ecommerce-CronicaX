@@ -16,7 +16,7 @@ async function conferir(page: Page, caminho: string, titulo: string | RegExp) {
 }
 
 test("telas da loja", async ({ page }) => {
-  await conferir(page, "/", /Equipamentos/);
+  await conferir(page, "/", "Monte o escritório");
   await conferir(page, "/produtos", "Produtos");
   await conferir(page, "/produtos/dock-usb-c-11-em-1", /Dock/);
   await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();

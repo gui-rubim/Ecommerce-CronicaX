@@ -19,22 +19,27 @@ export function Estrutura() {
         </Link>
         <nav aria-label="Principal">
           <NavLink to="/produtos">Produtos</NavLink>
-          <NavLink to="/carrinho">Carrinho ({unidades})</NavLink>
           {conta.data && <NavLink to="/pedidos">Meus pedidos</NavLink>}
           {conta.data?.papel === "admin" && <NavLink to="/painel">Painel</NavLink>}
+          <span className="espaco" />
+          <Link to="/produtos" state={{ buscar: true }}>
+            Buscar
+          </Link>
           {conta.data === null && <NavLink to="/entrar">Entrar</NavLink>}
+          {conta.data && (
+            <>
+              <span className="ola">Olá, {conta.data.nome}</span>
+              <button
+                className="texto"
+                disabled={sair.isPending}
+                onClick={() => sair.mutate(undefined, { onSuccess: () => navegar("/") })}
+              >
+                Sair
+              </button>
+            </>
+          )}
         </nav>
-        {conta.data && (
-          <span>
-            Olá, {conta.data.nome}{" "}
-            <button
-              disabled={sair.isPending}
-              onClick={() => sair.mutate(undefined, { onSuccess: () => navegar("/") })}
-            >
-              Sair
-            </button>
-          </span>
-        )}
+        <NavLink to="/carrinho">Carrinho ({unidades})</NavLink>
       </header>
       {acordando && (
         <p role="status" className="acordando">
@@ -44,7 +49,10 @@ export function Estrutura() {
       <main>
         <Outlet />
       </main>
-      <footer>Loja de demonstração. Nenhuma venda é real. Use dados fictícios.</footer>
+      <footer>
+        <span className="marca">{NOME_DA_LOJA}</span>
+        <p>Loja de demonstração. Nenhuma venda é real. Use dados fictícios.</p>
+      </footer>
     </>
   );
 }

@@ -13,8 +13,8 @@ export function PedidosDoPainel() {
   return (
     <>
       <h1>Pedidos</h1>
-      <label>
-        Situação{" "}
+      <label className="campo">
+        Situação
         <select
           value={status ?? ""}
           onChange={(evento) =>
@@ -55,15 +55,19 @@ export function PedidosDoPainel() {
                     : "Nome e endereço ficam ocultos na demonstração."}
                 </address>
               </details>
-              {ACOES[pedido.status]?.map(({ acao, nome }) => (
-                <button
-                  key={acao}
-                  disabled={avancar.isPending}
-                  onClick={() => avancar.mutate({ id: pedido.id, acao })}
-                >
-                  {nome}
-                </button>
-              ))}
+              <div className="acoes">
+                {" "}
+                {ACOES[pedido.status]?.map(({ acao, nome }) => (
+                  <button
+                    key={acao}
+                    className={acao === "cancelar" ? "contorno" : undefined}
+                    disabled={avancar.isPending}
+                    onClick={() => avancar.mutate({ id: pedido.id, acao })}
+                  >
+                    {nome}
+                  </button>
+                ))}
+              </div>{" "}
             </li>
           );
         })}

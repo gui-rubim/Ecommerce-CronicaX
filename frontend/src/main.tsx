@@ -19,6 +19,8 @@ import { PedidosDoPainel } from "./telas/painel/Pedidos";
 import { ProdutoNoPainel } from "./telas/painel/Produto";
 import { NovoProduto, ProdutosDoPainel } from "./telas/painel/Produtos";
 import { Resumo } from "./telas/painel/Resumo";
+import "@fontsource-variable/anybody/standard.css";
+import "@fontsource-variable/familjen-grotesk/index.css";
 import "./telas/estilo.css";
 
 createRoot(document.getElementById("raiz")!).render(

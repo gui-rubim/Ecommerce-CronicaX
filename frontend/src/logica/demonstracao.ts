@@ -16,14 +16,14 @@ export const ENDERECO_FICTICIO: Endereco = {
   uf: "SP",
 };
 
-/** Verdadeiro quando a API aceita entrar sem cadastro. */
-export function useDemonstracaoAtiva(): boolean {
+/** Diz se a API aceita entrar sem cadastro. Fica indefinido até ela responder. */
+export function useDemonstracaoAtiva(): boolean | undefined {
   const consulta = useQuery({
     queryKey: ["demonstracao"],
     queryFn: () => extrair(api.GET("/api/demonstracao")),
     staleTime: Infinity,
   });
-  return consulta.data?.ativa ?? false;
+  return consulta.data?.ativa;
 }
 
 export function useEntrarNaDemonstracao() {
