@@ -1,0 +1,36 @@
+{
+    "name": "cronicax/api",
+    "description": "API da CrônicaX, loja com controle de estoque.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "laravel/framework": "^13.49"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.16",
+        "laravel/pint": "^1.33",
+        "opis/json-schema": "^2.4",
+        "phpunit/phpunit": "^12.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": "@php artisan package:discover --ansi"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "8.4.29"
+        },
+        "sort-packages": true
+    }
+}

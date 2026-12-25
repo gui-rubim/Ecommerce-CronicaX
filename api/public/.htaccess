@@ -1,0 +1,16 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+
+RewriteEngine On
+
+# O código da API e os arquivos ocultos nunca são entregues.
+RewriteRule ^sistema(/|$) - [F,L]
+RewriteRule (^|/)\. - [F,L]
+
+RewriteRule ^api(/|$) index.php [L]
+
+# O resto é o site. Endereço que não é arquivo abre o index.html, e o React decide a tela.
+# Nome com extensão, como foto.webp, é arquivo: se não existe, responde 404.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_URI} !\.\w+$
+RewriteRule ^ index.html [L]

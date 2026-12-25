@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         cacheDirectory="/tmp/phpunit"
+         failOnDeprecation="true"
+         failOnNotice="true"
+         failOnWarning="true"
+         failOnRisky="true">
+    <testsuites>
+        <testsuite name="unitarios">
+            <directory>tests/Unitarios</directory>
+        </testsuite>
+        <testsuite name="integracao">
+            <directory>tests/Integracao</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <server name="APP_ENV" value="testing"/>
+        <server name="APP_URL" value="https://loja.example"/>
+        <server name="DB_DATABASE" value="cronicax_teste"/>
+        <server name="DB_USERNAME" value="cronicax"/>
+        <server name="DB_PASSWORD" value="cronicax"/>
+        <server name="LOG_CHANNEL" value="null"/>
+        <!-- Hash de senha é lento de propósito. Aqui, só o mínimo. -->
+        <server name="ARGON_MEMORY" value="1024"/>
+        <server name="ARGON_TIME" value="1"/>
+    </php>
+</phpunit>
