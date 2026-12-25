@@ -103,7 +103,7 @@ function PainelDaCategoria({ painel, produtos }: { painel: Painel; produtos: Pro
           {nome}
         </Link>
       </h2>
-      <img src={`/produtos/${foto}.webp`} alt="" />
+      <img src={`/fotos/${foto}.webp`} alt="" />
       <ul>
         {produtos
           .filter(({ categoria }) => categoria.slug === slug)

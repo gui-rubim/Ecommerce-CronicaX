@@ -12,7 +12,7 @@ export function Vazio({ titulo, texto, foto, tom }: Props) {
       <Link className="botao" to="/produtos">
         Ver produtos
       </Link>
-      <img src={`/produtos/${foto}.webp`} alt="" />
+      <img src={`/fotos/${foto}.webp`} alt="" />
     </section>
   );
 }
