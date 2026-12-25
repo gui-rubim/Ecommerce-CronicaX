@@ -34,7 +34,10 @@ WORKDIR /api
 COPY api/composer.json api/composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --no-progress
 COPY api ./
-RUN rm -rf tests public phpunit.xml phpstan.neon && composer dump-autoload --no-dev
+RUN rm -rf tests public phpunit.xml phpstan.neon \
+    # Datas em centenas de idiomas que a loja não usa, para o pacote de publicação ficar menor.
+    && find vendor/nesbot/carbon/src/Carbon/Lang -name '*.php' ! -name 'en.php' ! -name 'pt*.php' -delete \
+    && composer dump-autoload --no-dev
 
 # ---------- loja: site, API e Apache, na estrutura de pastas da hospedagem
 FROM base AS loja

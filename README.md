@@ -2,6 +2,10 @@
 
 Loja online com controle de estoque que não vende o que não tem.
 
+**No ar: [cronicax.unaux.com](https://cronicax.unaux.com)**. Entre com um clique, como cliente ou como administrador.
+
+[![Página inicial da CrônicaX](docs/loja.webp)](https://cronicax.unaux.com)
+
 É um projeto de demonstração: os produtos e o estoque são fictícios, as fotos são ilustrativas e o pagamento é simulado.
 
 ## O problema
@@ -69,6 +73,7 @@ api/
   app/Servicos/            regras de estoque, pedido e pagamento
   database/migrations/     histórico do banco
   tests/
+publicacao/                envio para a hospedagem
 frontend/
   src/logica/              dados e regras, sem visual
   src/telas/               o que aparece na tela
@@ -76,6 +81,16 @@ frontend/
 ```
 
 O site e a API ficam no mesmo Apache, na mesma estrutura de pastas da hospedagem.
+
+## Publicação
+
+A loja fica em uma hospedagem gratuita, sem terminal e com FTP lento (quase 2 segundos por arquivo). O [`publicar.mjs`](publicacao/publicar.mjs) resolve isso:
+
+1. envia um pacote único para uma pasta trancada e o extrai no servidor;
+2. atualiza o banco e só então troca a versão antiga pela nova;
+3. abre o site publicado e confere página, API, catálogo e arquivos protegidos.
+
+Se algo falhar antes da troca, a versão antiga continua no ar.
 
 ## Testes
 
