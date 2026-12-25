@@ -7,11 +7,8 @@ export const NOME_DA_LOJA = "CrônicaX";
 
 const PACIENCIA_MS = 3_000;
 
-/**
- * Verdadeiro quando a API demora a responder na primeira visita.
- * A hospedagem grátis desliga a API sem uso, e ela leva cerca de 1 minuto para voltar.
- */
-export function useLojaAcordando(): boolean {
+/** Verdadeiro enquanto a API demora ou falha na primeira visita. Continua tentando sozinha. */
+export function useLojaDemorando(): boolean {
   const consultas = useQueryClient();
   const [demorou, definirDemorou] = useState(false);
   const { isSuccess, failureCount } = useQuery({
@@ -29,7 +26,7 @@ export function useLojaAcordando(): boolean {
   }, [isSuccess]);
 
   useEffect(() => {
-    // O que falhou enquanto a API dormia é buscado de novo quando ela acorda.
+    // O que falhou enquanto a API estava fora é buscado de novo quando ela volta.
     if (isSuccess) {
       void consultas.refetchQueries({ predicate: (consulta) => consulta.state.status === "error" });
     }

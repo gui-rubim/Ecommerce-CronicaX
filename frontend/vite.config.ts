@@ -21,5 +21,8 @@ const estiloDepoisDaAbertura: Plugin = {
 
 export default defineConfig({
   plugins: [react(), estiloDepoisDaAbertura],
-  server: { proxy: { "/api": "http://127.0.0.1:8080" } },
+  server: {
+    // Sem trocar o endereço de origem, que a API confere em toda alteração.
+    proxy: { "/api": { target: "http://127.0.0.1:8080", changeOrigin: false } },
+  },
 });

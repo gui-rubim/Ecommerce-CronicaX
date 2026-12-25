@@ -8,7 +8,7 @@ import { Link } from "./Link";
 
 type Painel = { slug: string; nome: string; foto: string; peso: number };
 
-// Fixos na tela para a abertura aparecer inteira mesmo com a API acordando.
+// Fixos na tela para a abertura aparecer inteira mesmo antes de a API responder.
 const COLUNAS: { peso: number; paineis: Painel[] }[] = [
   {
     peso: 1.3,

@@ -2,7 +2,7 @@ import { Outlet, ScrollRestoration, useNavigate } from "react-router";
 
 import { useItensDoCarrinho } from "../logica/carrinho";
 import { useConta, useSair } from "../logica/conta";
-import { useLojaAcordando } from "../logica/loja";
+import { useLojaDemorando } from "../logica/loja";
 import { Logo } from "./Logo";
 import { Link, NavLink } from "./Link";
 
@@ -10,7 +10,7 @@ export function Estrutura() {
   const conta = useConta();
   const sair = useSair();
   const navegar = useNavigate();
-  const acordando = useLojaAcordando();
+  const demorando = useLojaDemorando();
   const unidades = useItensDoCarrinho().reduce((soma, item) => soma + item.quantidade, 0);
 
   return (
@@ -47,9 +47,9 @@ export function Estrutura() {
         </nav>
         <NavLink to="/carrinho">Carrinho ({unidades})</NavLink>
       </header>
-      {acordando && (
-        <p role="status" className="acordando">
-          A loja estava sem visitas e está acordando. Isso leva cerca de 1 minuto.
+      {demorando && (
+        <p role="status" className="demorando">
+          A loja está demorando para responder. Estamos tentando de novo.
         </p>
       )}
       <main>
