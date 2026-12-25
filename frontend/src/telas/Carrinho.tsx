@@ -1,5 +1,3 @@
-import { Link } from "react-router";
-
 import {
   carrinho,
   QUANTIDADE_MAXIMA,
@@ -10,6 +8,7 @@ import { formatarPreco } from "../logica/dinheiro";
 import { Aviso } from "./Aviso";
 import { Totais } from "./Totais";
 import { Vazio } from "./Vazio";
+import { Link } from "./Link";
 
 export function Carrinho() {
   const itens = useItensDoCarrinho();

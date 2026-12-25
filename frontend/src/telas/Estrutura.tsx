@@ -1,9 +1,10 @@
-import { Link, NavLink, Outlet, useNavigate } from "react-router";
+import { Outlet, ScrollRestoration, useNavigate } from "react-router";
 
 import { useItensDoCarrinho } from "../logica/carrinho";
 import { useConta, useSair } from "../logica/conta";
 import { useLojaAcordando } from "../logica/loja";
 import { Logo } from "./Logo";
+import { Link, NavLink } from "./Link";
 
 export function Estrutura() {
   const conta = useConta();
@@ -33,7 +34,11 @@ export function Estrutura() {
               <button
                 className="texto"
                 disabled={sair.isPending}
-                onClick={() => sair.mutate(undefined, { onSuccess: () => navegar("/") })}
+                onClick={() =>
+                  sair.mutate(undefined, {
+                    onSuccess: () => navegar("/", { viewTransition: true }),
+                  })
+                }
               >
                 Sair
               </button>
@@ -53,7 +58,14 @@ export function Estrutura() {
       <footer>
         <Logo />
         <p>Loja de demonstração. Nenhuma venda é real. Use dados fictícios.</p>
+        <p>
+          Feito por Guilherme Rubim ·{" "}
+          <a href="https://github.com/gui-rubim" target="_blank" rel="noopener">
+            GitHub
+          </a>
+        </p>
       </footer>
+      <ScrollRestoration />
     </>
   );
 }

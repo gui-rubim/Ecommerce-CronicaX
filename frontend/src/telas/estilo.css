@@ -1313,8 +1313,38 @@ td a {
   }
 }
 
+/* Troca de tela */
+
+::view-transition {
+  /* Dá para clicar sem esperar a animação acabar. */
+  pointer-events: none;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.18s;
+}
+
+::view-transition-group(foto) {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.3, 0.9, 0.25, 1);
+}
+
+::view-transition-old(foto),
+::view-transition-new(foto) {
+  height: 100%;
+  object-fit: contain;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
   }
 }

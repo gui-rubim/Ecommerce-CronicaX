@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "./Link";
 
 type Props = { titulo: string; texto?: string; foto: string; tom: string };
 

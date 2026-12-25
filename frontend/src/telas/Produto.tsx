@@ -1,9 +1,10 @@
-import { Link, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
 import { carrinho } from "../logica/carrinho";
 import { descreverEstoque, useProduto } from "../logica/catalogo";
 import { formatarPreco } from "../logica/dinheiro";
 import { Aviso } from "./Aviso";
+import { Link } from "./Link";
 
 export function Produto() {
   const { slug = "" } = useParams();
@@ -17,8 +18,13 @@ export function Produto() {
     <article className="produto largo">
       <title>{`${produto.nome} | CrônicaX`}</title>
       <div className={`tom tom-${produto.categoria.slug}`}>
-        {produto.imagens.map((imagem) => (
-          <img key={imagem.url} src={imagem.url} alt={imagem.texto_alternativo} />
+        {produto.imagens.map((imagem, posicao) => (
+          <img
+            key={imagem.url}
+            src={imagem.url}
+            alt={imagem.texto_alternativo}
+            style={{ viewTransitionName: posicao === 0 ? "foto" : undefined }}
+          />
         ))}
       </div>
       <div>
@@ -31,7 +37,7 @@ export function Produto() {
           disabled={produto.quantidade === 0}
           onClick={() => {
             carrinho.adicionar(produto.id);
-            navegar("/carrinho");
+            navegar("/carrinho", { viewTransition: true });
           }}
         >
           Adicionar ao carrinho

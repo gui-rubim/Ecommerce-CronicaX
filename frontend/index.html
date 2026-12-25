@@ -10,8 +10,71 @@
     <meta name="theme-color" content="#f3f3f3" />
     <link rel="icon" href="/icone.svg" type="image/svg+xml" />
     <title>CrônicaX</title>
+    <!-- Sem isto, as fontes só começariam a baixar depois do JavaScript e do CSS. -->
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!-- Aparece antes de tudo carregar, por isso fica aqui. Quem tira é o abertura.ts. -->
+    <style>
+      #abertura {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        background: #f3f3f3;
+        transition:
+          opacity 0.2s,
+          visibility 0.2s;
+      }
+      #abertura.saindo {
+        opacity: 0;
+        visibility: hidden;
+      }
+      #abertura svg {
+        width: 88px;
+        animation: pulsar 0.7s ease-in-out infinite alternate;
+      }
+      #abertura.saindo svg {
+        animation: none;
+      }
+      @keyframes pulsar {
+        to {
+          transform: scale(0.88);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #abertura svg {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="abertura" aria-hidden="true">
+      <svg viewBox="0 0 382 382">
+        <path
+          fill="#5b1531"
+          d="M114 0H259a27 27 0 0 1 27 27V172a114 114 0 0 1-114 114H27a27 27 0 0 1-27-27V114A114 114 0 0 1 114 0z"
+        />
+        <path
+          fill="#f26b2e"
+          d="M210 96H355a27 27 0 0 1 27 27V268a114 114 0 0 1-114 114H123a27 27 0 0 1-27-27V210A114 114 0 0 1 210 96z"
+        />
+        <path fill="#9c2347" d="M210 96h76v76a114 114 0 0 1-114 114H96v-76A114 114 0 0 1 210 96z" />
+      </svg>
+    </div>
     <div id="raiz"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

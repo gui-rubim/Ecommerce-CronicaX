@@ -12,7 +12,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends unzip \
     && rm -rf /var/lib/apt/lists/* \
     && docker-php-ext-install pdo_mysql \
-    && a2enmod rewrite \
+    && a2enmod rewrite headers \
     && sed -ri 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 ENV COMPOSER_ALLOW_SUPERUSER=1

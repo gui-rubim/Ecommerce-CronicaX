@@ -1,7 +1,8 @@
-import { NavLink, Outlet } from "react-router";
+import { Outlet } from "react-router";
 
 import { useConta } from "../../logica/conta";
 import { NaoEncontrada } from "../NaoEncontrada";
+import { NavLink } from "../Link";
 
 /** Esconde as telas de quem não é administrador. Quem protege os dados é a API. */
 export function EstruturaDoPainel() {

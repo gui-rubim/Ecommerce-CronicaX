@@ -1,8 +1,9 @@
 import type { FormEvent } from "react";
-import { Link, Navigate, useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 
 import { destinoSeguro, useConta, useCriarConta, useEntrar } from "../logica/conta";
 import { Demonstracao } from "./Demonstracao";
+import { Link } from "./Link";
 
 function lerCampos(evento: FormEvent<HTMLFormElement>) {
   evento.preventDefault();

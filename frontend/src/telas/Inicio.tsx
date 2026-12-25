@@ -1,10 +1,10 @@
-import { Link } from "react-router";
-
-import { quaseAcabando, useProdutos, type Produto } from "../logica/catalogo";
+import { quaseAcabando, useProdutos, VITRINE, type Produto } from "../logica/catalogo";
 import { useConta } from "../logica/conta";
 import { useDemonstracaoAtiva } from "../logica/demonstracao";
 import { formatarPreco } from "../logica/dinheiro";
 import { BotoesDeDemonstracao } from "./Demonstracao";
+import { FotoDoProduto } from "./FotoDoProduto";
+import { Link } from "./Link";
 
 type Painel = { slug: string; nome: string; foto: string; peso: number };
 
@@ -28,7 +28,7 @@ const COLUNAS: { peso: number; paineis: Painel[] }[] = [
 const ACESSORIOS: Painel = { slug: "acessorios", nome: "Acessórios", foto: "ac-tecl", peso: 1 };
 
 export function Inicio() {
-  const produtos = useProdutos({ por_pagina: 48 }).data?.itens ?? [];
+  const produtos = useProdutos(VITRINE).data?.itens ?? [];
   const acabando = quaseAcabando(produtos);
 
   return (
@@ -56,7 +56,7 @@ export function Inicio() {
                 <strong>
                   {produto.quantidade === 1 ? "Última unidade" : `Restam ${produto.quantidade}`}
                 </strong>
-                <img src={produto.imagens[0]?.url} alt="" loading="lazy" />
+                <FotoDoProduto produto={produto} />
                 <Link className="cobre" to={`/produtos/${produto.slug}`}>
                   {produto.nome}
                 </Link>

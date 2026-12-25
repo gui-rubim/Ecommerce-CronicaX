@@ -1,7 +1,7 @@
-import { Link } from "react-router";
-
 import { descreverEstoque, type Produto } from "../logica/catalogo";
 import { formatarPreco } from "../logica/dinheiro";
+import { FotoDoProduto } from "./FotoDoProduto";
+import { Link } from "./Link";
 
 export function ListaDeProdutos({ produtos }: { produtos: Produto[] }) {
   return (
@@ -12,7 +12,7 @@ export function ListaDeProdutos({ produtos }: { produtos: Produto[] }) {
           className={`tom tom-${produto.categoria.slug}`}
           data-esgotado={produto.quantidade === 0 || undefined}
         >
-          <img src={produto.imagens[0]?.url} alt="" loading="lazy" />
+          <FotoDoProduto produto={produto} />
           <Link className="cobre" to={`/produtos/${produto.slug}`}>
             {produto.nome}
           </Link>

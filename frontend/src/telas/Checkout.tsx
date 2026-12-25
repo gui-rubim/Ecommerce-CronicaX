@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { useCarrinhoCalculado, useItensDoCarrinho } from "../logica/carrinho";
 import { ENDERECO_FICTICIO } from "../logica/demonstracao";
@@ -8,6 +8,7 @@ import { useCriarPedido } from "../logica/pedidos";
 import { Aviso } from "./Aviso";
 import { Totais } from "./Totais";
 import { Vazio } from "./Vazio";
+import { Link } from "./Link";
 
 export function Checkout() {
   const itens = useItensDoCarrinho();
@@ -66,7 +67,10 @@ export function Checkout() {
             cidade: campo("cidade"),
             uf: campo("uf"),
           },
-          { onSuccess: (pedido) => navegar(`/pedidos/${pedido.id}`, { replace: true }) },
+          {
+            onSuccess: (pedido) =>
+              navegar(`/pedidos/${pedido.id}`, { replace: true, viewTransition: true }),
+          },
         );
       }}
     >

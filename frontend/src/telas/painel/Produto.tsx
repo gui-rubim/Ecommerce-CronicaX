@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 
 import { formatarPreco, lerPreco } from "../../logica/dinheiro";
 import {
@@ -11,6 +11,7 @@ import {
   type ProdutoDoPainel,
 } from "../../logica/painel";
 import { Aviso } from "../Aviso";
+import { Link } from "../Link";
 
 function Edicao({ produto }: { produto: ProdutoDoPainel }) {
   const alterar = useAlterarProduto(produto.id);

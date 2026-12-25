@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 
 import { formatarPreco } from "../logica/dinheiro";
 import {
@@ -14,6 +14,7 @@ import { Aviso } from "./Aviso";
 import { Pagamento } from "./Pagamento";
 import { Totais } from "./Totais";
 import { Vazio } from "./Vazio";
+import { Link } from "./Link";
 
 export function MeusPedidos() {
   const pedidos = usePedidos();

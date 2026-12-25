@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { useCategorias } from "../../logica/catalogo";
 import { formatarPreco, lerPreco } from "../../logica/dinheiro";
 import { useCadastrarProduto, useProdutosDoPainel } from "../../logica/painel";
 import { Aviso } from "../Aviso";
 import { Paginas } from "../Paginas";
+import { Link } from "../Link";
 
 export function ProdutosDoPainel() {
   const [busca, definirBusca] = useState("");
@@ -96,7 +97,10 @@ export function NovoProduto() {
               categoria: campo("categoria"),
               ...(campo("imagem") && { imagem_url: campo("imagem") }),
             },
-            { onSuccess: (produto) => navegar(`/painel/produtos/${produto.id}`) },
+            {
+              onSuccess: (produto) =>
+                navegar(`/painel/produtos/${produto.id}`, { viewTransition: true }),
+            },
           );
         }}
       >

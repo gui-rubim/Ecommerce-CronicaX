@@ -1,8 +1,7 @@
-import { Link } from "react-router";
-
 import { formatarPreco } from "../../logica/dinheiro";
 import { useResumo } from "../../logica/painel";
 import { Aviso } from "../Aviso";
+import { Link } from "../Link";
 
 export function Resumo() {
   const resumo = useResumo();
