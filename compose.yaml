@@ -1,53 +1,73 @@
-name: estoque
+name: cronicax
 
 services:
   db:
-    image: postgres:17
-    environment:
-      POSTGRES_USER: estoque
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-estoque}
-      POSTGRES_DB: estoque
-    ports:
-      - "127.0.0.1:5432:5432"
+    image: mariadb:11.8
+    environment: &banco
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: cronicax
+      MARIADB_USER: cronicax
+      MARIADB_PASSWORD: ${DB_PASSWORD:-cronicax}
     volumes:
-      - dados_db:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U estoque -d estoque -h 127.0.0.1"]
+      - dados:/var/lib/mysql
+    healthcheck: &banco_pronto
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 2s
       timeout: 3s
       retries: 30
 
-  api:
-    build: ./backend
+  loja:
+    build:
+      context: .
+      target: loja
     command: >
-      sh -c "alembic upgrade head
-      && python -m estoque.demonstracao
-      && exec uvicorn estoque.main:app --host 0.0.0.0 --port 8000"
+      sh -c "cd sistema
+      && php artisan migrate --force
+      && php artisan loja:restaurar
+      && chown -R www-data storage
+      && exec apache2-foreground"
     environment:
-      DATABASE_URL: postgresql+psycopg://estoque:${POSTGRES_PASSWORD:-estoque}@db:5432/estoque
-      # Só para uso local: sem HTTPS e com o site na frente repassando o IP.
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD:-cronicax}
+      LOG_CHANNEL: stderr
+      # Só para uso local, sem HTTPS.
       COOKIE_SEGURO: "false"
-      # Entrada sem senha, e pedidos e produtos voltam ao estado inicial sempre que a API sobe.
+      # Entrada sem senha, e pedidos e produtos voltam ao estado inicial de tempos em tempos.
       MODO_DEMONSTRACAO: "true"
-      FORWARDED_ALLOW_IPS: "*"
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${PORTA:-8080}:80"
     depends_on:
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/saude')"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/api/saude"]
       interval: 3s
       timeout: 6s
       retries: 20
 
-  site:
-    build: ./frontend
-    ports:
-      - "127.0.0.1:8080:80"
+  # docker compose run --build --rm testes
+  testes:
+    profiles: [testes]
+    build:
+      context: .
+      target: testes
+    environment:
+      DB_HOST: db-testes
     depends_on:
-      api:
+      db-testes:
         condition: service_healthy
 
+  # Banco só dos testes, que apagam tudo. Fica na memória e some ao desligar.
+  db-testes:
+    profiles: [testes]
+    image: mariadb:11.8
+    environment:
+      <<: *banco
+      MARIADB_DATABASE: cronicax_teste
+      MARIADB_PASSWORD: cronicax
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck: *banco_pronto
+
 volumes:
-  dados_db:
+  dados:

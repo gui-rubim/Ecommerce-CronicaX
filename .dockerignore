@@ -1,0 +1,14 @@
+**
+!api
+!frontend
+**/node_modules
+**/vendor
+**/dist
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+**/.env
+api/storage/logs/*
+api/storage/framework/*
+api/bootstrap/cache/*
+frontend/e2e

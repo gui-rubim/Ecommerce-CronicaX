@@ -20,7 +20,7 @@ export function criarAdministrador() {
   const senha = randomUUID();
   execFileSync(
     "docker",
-    ["compose", "exec", "-T", "api", "python", "-m", "estoque.criar_admin"],
+    ["compose", "exec", "-T", "loja", "php", "sistema/artisan", "loja:criar-admin"],
     { input: `Dona da Loja\n${email}\n${senha}\n`, stdio: ["pipe", "ignore", "ignore"] },
   );
   return { email, senha };

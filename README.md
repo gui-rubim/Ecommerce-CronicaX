@@ -15,11 +15,10 @@ Conferir e baixar o estoque em um único comando no banco:
 ```sql
 UPDATE produtos
    SET quantidade = quantidade - 1
- WHERE id = 4 AND quantidade - 1 >= 0
-RETURNING quantidade;
+ WHERE id = 4 AND quantidade >= 1;
 ```
 
-O PostgreSQL trava a linha durante o `UPDATE`. A segunda compra espera a primeira, confere de novo com o valor atualizado e é recusada.
+O MariaDB trava a linha durante o `UPDATE`. A segunda compra espera a primeira, confere de novo com o valor atualizado e é recusada: nenhuma linha muda.
 
 | Situação | Resultado nos testes |
 |---|---|
@@ -27,7 +26,7 @@ O PostgreSQL trava a linha durante o `UPDATE`. A segunda compra espera a primeir
 | Versão do projeto, 2 compradores para 1 unidade | vende 1 |
 | Versão do projeto, 50 compradores para 10 unidades | 10 pedidos e 40 recusas |
 
-Os testes estão em [`test_concorrencia.py`](backend/tests/integracao/test_concorrencia.py) e usam conexões reais com o PostgreSQL.
+Os testes estão em [`ConcorrenciaTest.php`](api/tests/Integracao/ConcorrenciaTest.php). Cada comprador é um processo com a própria conexão ao MariaDB.
 
 O pedido reserva o estoque por 30 minutos, e o pagamento cobre os casos que costumam dar errado:
 
@@ -47,25 +46,28 @@ docker compose up --build
 - Loja: http://localhost:8080
 - Documentação da API: http://localhost:8080/api/docs
 
-Na página inicial, entre com um clique como cliente ou como administrador. Os dados voltam ao estado inicial sempre que a API sobe.
+Na página inicial, entre com um clique como cliente ou como administrador. Os dados voltam ao estado inicial quando o ambiente sobe ou depois de uma hora sem visitas.
 
 ## Tecnologias
 
 | Parte | Escolha |
 |---|---|
-| API | Python 3.12, FastAPI, SQLAlchemy, Alembic |
-| Banco | PostgreSQL 17 |
+| API | PHP 8.4, Laravel 13 |
+| Banco | MariaDB 11.8 |
 | Site | React, TypeScript, Vite, TanStack Query |
-| Testes | pytest, Vitest, Playwright |
+| Testes | PHPUnit, Vitest, Playwright |
+| Qualidade | PHPStan, Pint, ESLint, TypeScript estrito |
 | Ambiente | Docker Compose e GitHub Actions |
 
 ## Organização
 
 ```
-backend/
-  src/estoque/rotas/       endereços da API
-  src/estoque/servicos/    regras de estoque, pedido e pagamento
-  migrations/              histórico do banco
+api/
+  openapi.json             contrato da API, conferido pelos testes
+  routes/api.php           endereços
+  app/Http/                entrada, validação e formato das respostas
+  app/Servicos/            regras de estoque, pedido e pagamento
+  database/migrations/     histórico do banco
   tests/
 frontend/
   src/logica/              dados e regras, sem visual
@@ -73,16 +75,22 @@ frontend/
   e2e/                     testes no navegador
 ```
 
+O site e a API ficam no mesmo Apache, na mesma estrutura de pastas da hospedagem.
+
 ## Testes
 
-Com o ambiente no ar, [uv](https://docs.astral.sh/uv/) e Node 24 instalados:
+```bash
+# API: estilo, tipos e testes
+docker compose --profile testes build testes
+docker compose run --rm testes vendor/bin/pint --test
+docker compose run --rm testes vendor/bin/phpstan analyse --memory-limit=1G
+docker compose run --rm testes
+```
+
+Com o ambiente no ar e o Node 24 instalado:
 
 ```bash
-# API
-cd backend
-uv run pytest
-
-# Site, a partir da raiz
+# Site
 cd frontend
 npm ci
 npm test

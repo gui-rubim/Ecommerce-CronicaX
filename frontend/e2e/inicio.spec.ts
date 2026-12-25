@@ -22,3 +22,27 @@ test("Buscar no topo abre o catálogo com o campo pronto", async ({ page }) => {
 
   await expect(page.getByRole("status").filter({ hasText: "1 produto" })).toBeVisible();
 });
+
+test("nenhuma foto quebrada na abertura, no catálogo e no carrinho vazio", async ({ page }) => {
+  for (const caminho of ["/", "/produtos", "/carrinho"]) {
+    await page.goto(caminho);
+    await page.waitForLoadState("networkidle");
+    const fotos = page.locator("img");
+    await expect(fotos.first()).toBeAttached();
+
+    const quebradas = await fotos.evaluateAll(async (imagens) => {
+      const erros = await Promise.all(
+        (imagens as HTMLImageElement[]).map((imagem) => {
+          imagem.loading = "eager";
+          return imagem.decode().then(
+            () => null,
+            () => imagem.src,
+          );
+        }),
+      );
+      return erros.filter(Boolean);
+    });
+
+    expect(quebradas, caminho).toEqual([]);
+  }
+});
