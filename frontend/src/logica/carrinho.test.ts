@@ -38,7 +38,7 @@ test("sobrevive ao recarregar a página", async () => {
 test.each(["{quebrado", '{"a":1}', '[{"produto_id":"x","quantidade":1}, null]'])(
   "ignora conteúdo estragado: %s",
   async (conteudo) => {
-    localStorage.setItem("almox:carrinho", conteudo);
+    localStorage.setItem("cronicax:carrinho", conteudo);
     expect((await abrir()).itens()).toEqual([]);
   },
 );

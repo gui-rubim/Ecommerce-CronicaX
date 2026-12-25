@@ -19,7 +19,7 @@ export function Entrar() {
 
   return (
     <div className="duas">
-      <title>Entrar | Almox</title>
+      <title>Entrar | CrônicaX</title>
       <h1>Entrar</h1>
       <form
         className="formulario"
@@ -56,7 +56,7 @@ export function CriarConta() {
 
   return (
     <div className="duas">
-      <title>Criar conta | Almox</title>
+      <title>Criar conta | CrônicaX</title>
       <h1>Criar conta</h1>
       <form
         className="formulario"

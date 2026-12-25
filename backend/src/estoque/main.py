@@ -14,7 +14,7 @@ from estoque.rotas import (
 from estoque.seguranca import recusar_outros_sites
 
 app = FastAPI(
-    title="Almox",
+    title="CrônicaX",
     description="Loja com controle de estoque que não vende o que não tem.",
     version="0.1.0",
     docs_url="/api/docs",

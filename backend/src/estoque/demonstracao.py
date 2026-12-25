@@ -127,7 +127,7 @@ def criar_pedidos(sessao: Session, produtos: dict[str, int]) -> None:
     cliente = criar_usuario(
         sessao,
         nome="Empresa Fictícia",
-        email="compras@almox.example",
+        email="compras@cronicax.example",
         senha=secrets.token_urlsafe(),
     ).id
     agora = datetime.now(UTC)

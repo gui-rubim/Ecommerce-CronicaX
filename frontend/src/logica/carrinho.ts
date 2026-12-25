@@ -6,7 +6,7 @@ import { api, extrair, type Esquemas } from "./api/cliente";
 export type Item = Esquemas["ItemEntrada"];
 
 export const QUANTIDADE_MAXIMA = 999;
-const CHAVE = "almox:carrinho";
+const CHAVE = "cronicax:carrinho";
 const VAZIO: Item[] = [];
 
 function ler(): Item[] {

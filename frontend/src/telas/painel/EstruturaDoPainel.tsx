@@ -10,7 +10,7 @@ export function EstruturaDoPainel() {
 
   return (
     <>
-      <title>Painel | Almox</title>
+      <title>Painel | CrônicaX</title>
       <nav aria-label="Painel" className="abas largo">
         <NavLink to="/painel" end>
           Resumo

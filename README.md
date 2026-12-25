@@ -1,4 +1,4 @@
-# Almox
+# CrônicaX
 
 Loja online com controle de estoque que não vende o que não tem.
 

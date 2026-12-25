@@ -31,7 +31,7 @@ export function MeusPedidos() {
 
   return (
     <>
-      <title>Meus pedidos | Almox</title>
+      <title>Meus pedidos | CrônicaX</title>
       <h1>Meus pedidos</h1>
       <Aviso consulta={pedidos} />
       <ul className="linhas">
@@ -75,7 +75,7 @@ export function DetalheDoPedido() {
 
   return (
     <div className="duas">
-      <title>{`Pedido ${pedido.id} | Almox`}</title>
+      <title>{`Pedido ${pedido.id} | CrônicaX`}</title>
       <h1>Pedido {pedido.id}</h1>
       <div className="andamento">
         <p role="status" className="situacao" data-status={pedido.status}>

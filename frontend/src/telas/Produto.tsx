@@ -15,7 +15,7 @@ export function Produto() {
 
   return (
     <article className="produto largo">
-      <title>{`${produto.nome} | Almox`}</title>
+      <title>{`${produto.nome} | CrônicaX`}</title>
       <div className={`tom tom-${produto.categoria.slug}`}>
         {produto.imagens.map((imagem) => (
           <img key={imagem.url} src={imagem.url} alt={imagem.texto_alternativo} />

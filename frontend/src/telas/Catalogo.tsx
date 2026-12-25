@@ -27,7 +27,7 @@ export function Catalogo() {
 
   return (
     <>
-      <title>{`${escolhida?.nome ?? "Produtos"} | Almox`}</title>
+      <title>{`${escolhida?.nome ?? "Produtos"} | CrônicaX`}</title>
       <div className={`faixa largo tom tom-${filtros.categoria ?? "tudo"}`}>
         <h1>{escolhida?.nome ?? "Produtos"}</h1>
       </div>

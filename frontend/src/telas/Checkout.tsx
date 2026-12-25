@@ -70,7 +70,7 @@ export function Checkout() {
         );
       }}
     >
-      <title>Finalizar pedido | Almox</title>
+      <title>Finalizar pedido | CrônicaX</title>
       <h1>Finalizar pedido</h1>
       <div className="formulario entrega">
         <p>Esta loja é uma demonstração. Não use dados reais.</p>

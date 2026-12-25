@@ -15,7 +15,7 @@ DURACAO_DA_SESSAO = timedelta(days=7)
 JANELA_DE_FALHAS = timedelta(minutes=15)
 MAXIMO_DE_FALHAS = 5
 # O domínio .example é reservado e nunca pertence a alguém.
-EMAIL_DO_ADMIN_DE_DEMONSTRACAO = "administracao@almox.example"
+EMAIL_DO_ADMIN_DE_DEMONSTRACAO = "administracao@cronicax.example"
 
 _senhas = PasswordHasher()
 # Conferido quando o e-mail não existe, para a resposta demorar o mesmo tempo.
@@ -51,7 +51,7 @@ def obter_conta_de_demonstracao(sessao: Session, papel: Papel) -> Usuario:
         if existente:
             return existente
     else:
-        nome, email = "Visitante", f"visitante-{secrets.token_hex(8)}@almox.example"
+        nome, email = "Visitante", f"visitante-{secrets.token_hex(8)}@cronicax.example"
     # Ninguém conhece a senha, então só dá para entrar pelo botão da demonstração.
     return criar_usuario(sessao, nome=nome, email=email, senha=secrets.token_urlsafe(), papel=papel)
 

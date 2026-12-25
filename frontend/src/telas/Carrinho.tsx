@@ -27,7 +27,7 @@ export function Carrinho() {
 
   return (
     <div className="duas">
-      <title>Carrinho | Almox</title>
+      <title>Carrinho | CrônicaX</title>
       <h1>Carrinho</h1>
       <div>
         <Aviso consulta={calculado} />

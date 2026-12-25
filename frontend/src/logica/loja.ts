@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 import { api, extrair } from "./api/cliente";
 
-export const NOME_DA_LOJA = "Almox";
+export const NOME_DA_LOJA = "CrônicaX";
 
 const PACIENCIA_MS = 3_000;
 

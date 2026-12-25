@@ -33,7 +33,7 @@ export function Inicio() {
 
   return (
     <>
-      <title>Almox</title>
+      <title>CrônicaX</title>
       <div className="mosaico largo">
         <div className="coluna" style={{ "--peso": 1.42 }}>
           <Abertura />
