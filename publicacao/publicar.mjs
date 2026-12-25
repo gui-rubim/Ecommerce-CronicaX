@@ -19,6 +19,7 @@ const { chromium } = createRequire(new URL("../frontend/package.json", import.me
 const SITE = "https://cronicax.unaux.com";
 const FTP = "ftpupload.net";
 const LIMITE_DA_HOSPEDAGEM = 10_000_000;
+const OPCOES_DO_CURL = "-sv --ssl-reqd --ftp-create-dirs --retry 3 --max-time 180".split(" ");
 
 const pasta = resolve(process.argv[2] ?? "");
 // Ao colar um segredo é fácil levar junto uma quebra de linha.
@@ -47,23 +48,21 @@ function enviar(arquivo, nome) {
     `upload-file = ${texto(arquivo)}`,
     `url = "ftp://${FTP}/htdocs/${envio}/${nome}"`,
   ];
-  const { status } = spawnSync(
-    "curl",
-    [
-      "-sS",
-      "--ssl-reqd",
-      "--ftp-create-dirs",
-      "--retry",
-      "3",
-      "--max-time",
-      "180",
-      "--config",
-      "-",
-    ],
-    { input: opcoes.join("\n"), stdio: ["pipe", "inherit", "inherit"] },
+  const { status, stderr } = spawnSync("curl", [...OPCOES_DO_CURL, "--config", "-"], {
+    input: opcoes.join("\n"),
+    encoding: "utf8",
+  });
+  if (status === 0) return;
+  // O modo detalhado do curl mostra a senha enviada. Daqui só sai a última resposta do servidor.
+  const resposta =
+    stderr
+      .match(/^< [45]\d\d .*$/gm)
+      ?.at(-1)
+      ?.slice(2) ?? "sem resposta";
+  const formato = /^\w+_\d+$/.test(usuario) ? "" : " O usuário não tem o formato nome_123.";
+  throw new Error(
+    `Falha ao enviar ${nome} por FTP (curl ${status}): ${resposta.trim()}.${formato}`,
   );
-  if (status === 67) throw new Error("A hospedagem recusou o usuário ou a senha do FTP.");
-  if (status !== 0) throw new Error(`Falha ao enviar ${nome} por FTP (curl ${status}).`);
 }
 
 function montarPacote() {
