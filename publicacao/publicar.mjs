@@ -5,7 +5,7 @@
  * extraído no servidor. Quem chama a extração é um navegador, porque a hospedagem só atende quem
  * passa por uma verificação em JavaScript.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -21,7 +21,17 @@ const FTP = "ftpupload.net";
 const LIMITE_DA_HOSPEDAGEM = 10_000_000;
 
 const pasta = resolve(process.argv[2] ?? "");
-const { HOSPEDAGEM_USUARIO: usuario, HOSPEDAGEM_SENHA: senha } = process.env;
+// Ao colar um segredo é fácil levar junto uma quebra de linha.
+const usuario = process.env.HOSPEDAGEM_USUARIO?.trim();
+const senha = process.env.HOSPEDAGEM_SENHA?.trim();
+
+// No GitHub, faz o motivo da falha aparecer no resumo, sem precisar abrir o log.
+process.on("uncaughtException", (erro) => {
+  console.error(erro);
+  if (process.env.GITHUB_ACTIONS) console.log(`::error::${erro.message.split("\n")[0]}`);
+  process.exit(1);
+});
+
 if (!usuario || !senha) throw new Error("Defina HOSPEDAGEM_USUARIO e HOSPEDAGEM_SENHA.");
 
 const temporaria = mkdtempSync(join(tmpdir(), "publicar-"));
@@ -37,7 +47,7 @@ function enviar(arquivo, nome) {
     `upload-file = ${texto(arquivo)}`,
     `url = "ftp://${FTP}/htdocs/${envio}/${nome}"`,
   ];
-  execFileSync(
+  const { status } = spawnSync(
     "curl",
     [
       "-sS",
@@ -52,6 +62,8 @@ function enviar(arquivo, nome) {
     ],
     { input: opcoes.join("\n"), stdio: ["pipe", "inherit", "inherit"] },
   );
+  if (status === 67) throw new Error("A hospedagem recusou o usuário ou a senha do FTP.");
+  if (status !== 0) throw new Error(`Falha ao enviar ${nome} por FTP (curl ${status}).`);
 }
 
 function montarPacote() {
